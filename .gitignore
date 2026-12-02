@@ -19,8 +19,10 @@ data/raw/.amr_download_checkpoint.json
 data/interim/*.parquet
 data/interim/*.csv
 data/processed/*.parquet
+!data/processed/amr_integrated.parquet
 data/processed/*.csv
 models/*.joblib
+!models/best_amr_model.joblib
 models/*.pkl
 logs/*.log
 
