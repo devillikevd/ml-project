@@ -1,0 +1,78 @@
+project:
+  name: "Forecast Antibiotic Resistance Patterns in Bacterial Strains"
+  version: "1.0.0"
+  random_seed: 42
+  disclaimer: >
+    Academic and research-oriented decision-support prototype only.
+    NOT a clinically validated diagnostic system or a substitute for
+    professional medical judgment.
+
+paths:
+  data_raw: "data/raw"
+  data_interim: "data/interim"
+  data_processed: "data/processed"
+  data_external: "data/external"
+  models_dir: "models"
+  figures_dir: "outputs/figures"
+  reports_dir: "outputs/reports"
+  experiments_dir: "outputs/experiment_results"
+  logs_dir: "logs"
+
+bvbrc_api:
+  base_url: "https://www.bv-brc.org/api"
+  user_agent: "BVBRC-AMR-Research-Pipeline/1.0"
+  timeout_seconds: 30
+  max_retries: 4
+  backoff_factor: 1.5
+  page_size: 2500
+  target_amr_records: 30000
+  genome_batch_size: 80
+  sp_gene_batch_size: 40
+  # Only laboratory-confirmed records are used as primary supervised targets
+  amr_evidence_filter: "Laboratory Method"
+  target_species:
+    - "Escherichia coli"
+    - "Klebsiella pneumoniae"
+    - "Salmonella enterica"
+    - "Staphylococcus aureus"
+    - "Pseudomonas aeruginosa"
+    - "Acinetobacter baumannii"
+    - "Streptococcus pneumoniae"
+    - "Mycobacterium tuberculosis"
+    - "Enterococcus faecium"
+    - "Neisseria gonorrhoeae"
+
+preprocessing:
+  valid_phenotypes:
+    resistant: "R"
+    susceptible: "S"
+    intermediate: "I"
+  min_species_records: 200
+  min_antibiotic_records: 200
+  min_class_support: 30
+  max_missing_feature_ratio: 0.70
+  conflicting_record_strategy: "drop_ambiguous" # drop records where same (genome_id, antibiotic) has conflicting R/S/I
+
+feature_engineering:
+  top_amr_genes: 60
+  top_amr_classes: 25
+  top_countries: 20
+  top_isolation_sources: 15
+  leakage_columns:
+    - "resistant_phenotype"
+    - "phenotype_code"
+    - "measurement"
+    - "measurement_value"
+    - "measurement_sign"
+    - "measurement_unit"
+    - "evidence"
+    - "laboratory_typing_method"
+
+modeling:
+  test_size: 0.20
+  cv_folds: 5
+  primary_metric: "f1_macro"
+  include_intermediate_min_support: 50
+  tuning_n_iter: 8
+  calibration_method: "sigmoid"
+

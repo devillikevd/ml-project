@@ -1,0 +1,16 @@
+# Supplemental Experiment Presets
+experiments:
+  ablation_groups:
+    - ["taxonomic"]
+    - ["genome_stats"]
+    - ["amr_genomic"]
+    - ["metadata"]
+    - ["taxonomic", "genome_stats"]
+    - ["taxonomic", "genome_stats", "amr_genomic", "metadata"]
+  cross_species:
+    strategy: "leave_one_species_out"
+    exclude_species_column: true
+  multiclass_rsi:
+    min_intermediate_support: 50
+    classes: ["S", "I", "R"]
+

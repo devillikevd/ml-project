@@ -1,0 +1,13 @@
+species_clean,records,unique_genomes,resistant,susceptible,intermediate,resistant_rate
+Staphylococcus aureus,3000,301,402,2592,6,0.134
+Pseudomonas aeruginosa,2580,464,618,1841,121,0.2395
+Enterococcus faecium,2501,313,1075,1367,59,0.4298
+Salmonella enterica,2291,170,429,1861,1,0.1873
+Mycobacterium tuberculosis,2054,248,1064,990,0,0.518
+Neisseria gonorrhoeae,1741,314,217,1524,0,0.1246
+Acinetobacter baumannii,1693,331,1252,368,73,0.7395
+Klebsiella pneumoniae,1482,98,982,377,123,0.6626
+Streptococcus pneumoniae,1263,700,529,639,95,0.4188
+Escherichia coli,1175,131,202,962,11,0.1719
+Acinetobacter sp.,82,43,2,80,0,0.0244
+Mycobacterium colombiense,9,1,4,5,0,0.4444

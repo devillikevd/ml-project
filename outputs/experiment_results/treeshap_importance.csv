@@ -1,0 +1,311 @@
+feature,mean_abs_shap
+amr_ndaro_hits,0.8360734
+amr_gene_total_hits,0.38974544
+species_clean_Klebsiella pneumoniae,0.26736298
+antibiotic_clean_penicillin,0.25604257
+coarse_consistency,0.25092435
+antibiotic_clean_tigecycline,0.19051546
+contig_n50,0.18633765
+cds_per_kb,0.18366536
+amr_mean_identity,0.18293549
+isolation_country_Norway,0.16823116
+amr_gene_fabI,0.1471907
+antibiotic_clean_trimethoprim/sulfamethoxazole,0.14557707
+fine_consistency,0.14522314
+antibiotic_clean_gentamicin,0.13323899
+cds,0.1289688
+amr_card_hits,0.12264599
+amr_gene_alr,0.11990702
+amr_gene_folP,0.11787863
+contigs,0.11781208
+hypothetical_cds_ratio,0.114163056
+gc_content,0.110549085
+amr_unique_genes,0.10935925
+antibiotic_clean_ampicillin,0.09971036
+antibiotic_clean_colistin,0.09813136
+antibiotic_clean_amikacin,0.0912509
+amr_patric_hits,0.08935697
+genome_length,0.08681271
+antibiotic_clean_erythromycin,0.08321934
+antibiotic_clean_nalidixic acid,0.07949222
+collection_year,0.078618124
+species_clean_Streptococcus pneumoniae,0.07813916
+antibiotic_clean_ciprofloxacin,0.071085244
+species_clean_Escherichia coli,0.07008704
+antibiotic_clean_streptomycin,0.06792738
+amr_gene_acrA,0.06559898
+antibiotic_clean_tetracycline,0.063738324
+contig_l50,0.058364213
+antibiotic_clean_polymyxin b,0.058063965
+isolation_source_Human,0.05762507
+antibiotic_clean_fosfomycin,0.056924287
+antibiotic_clean_clindamycin,0.05258294
+amr_gene_rho,0.052195847
+antibiotic_clean_doxycycline,0.051427327
+antibiotic_clean_azithromycin,0.048673593
+geographic_group_Missing,0.048321776
+antibiotic_clean_minocycline,0.046007466
+amr_gene_rpsL,0.04494277
+amr_gene_mdfA,0.042857997
+species_clean_Acinetobacter baumannii,0.041057654
+checkm_completeness,0.040690646
+isolation_source_feces,0.040085074
+checkm_contamination,0.038503908
+antibiotic_clean_chloramphenicol,0.03849328
+antibiotic_clean_vancomycin,0.03786303
+amr_gene_parE,0.03227181
+isolation_source_NA,0.02987561
+plfam_cds_ratio,0.029448092
+antibiotic_clean_sulfisoxazole,0.028832218
+testing_standard_clean_CLSI,0.028202832
+antibiotic_clean_levofloxacin,0.02761213
+antibiotic_clean_sulfamethoxazole/trimethoprim,0.026889773
+antibiotic_clean_linezolid,0.02527438
+isolation_source_sputum,0.025180427
+antibiotic_clean_teicoplanin,0.025093557
+isolation_country_Missing,0.024887037
+amr_gene_rpoB,0.023554303
+amr_gene_murA,0.022170428
+antibiotic_clean_aztreonam,0.022044426
+amr_gene_tetM,0.02108769
+antibiotic_clean_isoniazid,0.019382546
+antibiotic_clean_fusidic acid,0.019041944
+isolation_source_Urine,0.018800503
+amr_gene_ileS,0.018298708
+amr_gene_tetA,0.018175714
+antibiotic_clean_ticarcillin/clavulanic acid,0.017390085
+antibiotic_clean_ertapenem,0.016945906
+antibiotic_clean_beta-lactam,0.016531112
+antibiotic_clean_meropenem,0.016160322
+testing_standard_clean_Missing,0.014918909
+amr_gene_vraR_1,0.014874747
+antibiotic_clean_capreomycin,0.014685265
+antibiotic_clean_piperacillin/tazobactam,0.014405863
+amr_gene_rplF,0.01353482
+antibiotic_clean_kanamycin,0.013487208
+isolation_source_Pig farm,0.01279211
+antibiotic_clean_rifampin,0.011695499
+antibiotic_clean_clofazimine,0.011007128
+antibiotic_clean_quinupristin/dalfopristin,0.010458359
+family_Enterobacteriaceae,0.010425873
+antibiotic_clean_ceftazidime,0.01034514
+antibiotic_clean_cefotaxime,0.010340876
+isolation_source_Chicken Breast,0.010003508
+testing_standard_clean_EUCAST,0.009907962
+amr_gene_dxr,0.009808397
+antibiotic_clean_tobramycin,0.009565022
+antibiotic_clean_ethambutol,0.008985414
+amr_gene_fusA,0.008510989
+amr_gene_vraR_2,0.008083048
+amr_gene_tuf,0.007766585
+antibiotic_clean_cefepime,0.0075882617
+isolation_source_Wound,0.0071818833
+amr_gene_fabF,0.0070340876
+isolation_country_France,0.0065954225
+antibiotic_clean_ethionamide,0.0065888003
+antibiotic_clean_ofloxacin,0.0064879833
+antibiotic_clean_spectinomycin,0.006454245
+isolation_source_cystic fibrosis isolate,0.006393979
+amr_gene_gidB,0.006207538
+geographic_group_Asia,0.00618367
+species_clean_Salmonella enterica,0.006035634
+geographic_group_North America,0.006030057
+antibiotic_clean_cefuroxime,0.0056727645
+isolation_source_Bodily fluid; blood,0.005642877
+isolation_source_Turkey,0.005438194
+isolation_source_Ground Turkey,0.00536483
+isolation_source_Excreted bodily substance; stool,0.0052641425
+amr_gene_EmrAB-TolC,0.005182953
+antibiotic_clean_ceftriaxone,0.005147175
+isolation_source_Human invasive infection,0.0050687618
+isolation_country_China,0.0050232736
+isolation_country_South Africa,0.0050086384
+antibiotic_clean_ampicillin/sulbactam,0.0049228068
+antibiotic_clean_cefoxitin,0.00464967
+isolation_source_infrequent_sklearn,0.004568036
+amr_gene_msbA_3,0.0043186205
+antibiotic_clean_imipenem,0.004296552
+amr_gene_parC,0.004263414
+antibiotic_clean_ceftiofur,0.00401655
+antibiotic_clean_cefazolin,0.0040070903
+amr_gene_pbp2B,0.0038689915
+amr_gene_katG,0.003809661
+isolation_country_Italy,0.003657444
+isolation_source_Sputum,0.0035897857
+isolation_source_Excreted bodily substance; urine,0.0034567525
+isolation_source_Bodily fluid,0.0034512898
+isolation_country_Germany,0.0032476664
+isolation_source_Missing,0.003234799
+isolation_source_Blood,0.0028635217
+antibiotic_clean_nitrofurantoin,0.0028574595
+amr_gene_Ddl,0.0027825413
+isolation_country_Mali,0.0024045731
+isolation_source_Wastewater,0.0023473226
+amr_gene_pbp1A,0.0023449126
+isolation_country_Vietnam,0.0021765584
+geographic_group_South America,0.0020444116
+isolation_source_Eye,0.0020228378
+isolation_source_Environmental sample,0.0019962685
+isolation_source_urine,0.0019375359
+isolation_country_Spain,0.0019082406
+isolation_source_wound,0.0018492067
+isolation_source_blood,0.0018369922
+isolation_source_Cornea/ocular infection,0.0018227136
+amr_gene_ddl,0.0017898735
+antibiotic_clean_para-aminosalicylic acid,0.0017267993
+antibiotic_clean_nicotinamide,0.0016428492
+antibiotic_clean_infrequent_sklearn,0.0016252454
+isolation_country_USA,0.0015655449
+antibiotic_clean_methicillin,0.0015423511
+antibiotic_clean_oxacillin,0.0015080753
+antibiotic_clean_amoxicillin/clavulanic acid,0.0014906839
+isolation_source_respiratory tract infection,0.0014414034
+antibiotic_clean_moxifloxacin,0.0013896344
+isolation_source_urinary tract infection,0.0013036589
+amr_gene_rpsJ,0.0012902281
+isolation_country_Argentina,0.0012493001
+isolation_source_UTI,0.0012297294
+isolation_source_tissue,0.0011787679
+isolation_country_India,0.0011351462
+antibiotic_clean_piperacillin,0.0011017339
+geographic_group_Europe,0.0009771305
+gram_stain_Positive,0.0008998431
+species_clean_Acinetobacter sp.,0.0007609016
+isolation_source_Environmental isolate,0.00075574603
+antibiotic_clean_pyrazinamide,0.00074709306
+amr_gene_OxyR,0.00071141537
+geographic_group_Africa,0.0006514049
+isolation_source_catheter,0.0005820057
+antibiotic_clean_synercid,0.0005697369
+gram_stain_Missing,0.00053804816
+isolation_source_Corneal Scraping,0.00053404405
+isolation_source_Pork Chops,0.00048896857
+amr_gene_yheI_2,0.00040686902
+isolation_source_bronchial wash,0.0003947707
+isolation_country_infrequent_sklearn,0.00034155298
+antibiotic_clean_timentin,0.00033788782
+amr_gene_gyrA,0.00033631598
+isolation_source_nasal swab,0.00033061314
+isolation_source_itra-abdominal tract infection,0.00029521267
+amr_gene_rrmA,0.0002686163
+isolation_country_Greece,0.0002450786
+isolation_source_tracheal mucosa,0.00024176795
+species_clean_infrequent_sklearn,0.00014809768
+isolation_country_Philippines,0.00014548229
+isolation_source_Cystic fibrosis,0.00012720807
+isolation_country_Canada,0.00012261384
+isolation_source_leg,0.000109627224
+isolation_country_Romania,0.000107909036
+isolation_country_Brazil,9.930754e-05
+isolation_country_Venezuela,8.673338e-05
+isolation_source_BLOOD CULTURE,8.572962e-05
+amr_gene_pbpX,7.159316e-05
+antibiotic_clean_carbapenem,5.159717e-05
+isolation_country_Mexico,3.1637635e-05
+order_Mycobacteriales,0.0
+order_Pseudomonadales,0.0
+order_Neisseriales,0.0
+gram_stain_Negative,0.0
+gram_stain_-,0.0
+phylum_Pseudomonadota,0.0
+phylum_Bacillota,0.0
+class_Gammaproteobacteria,0.0
+order_Moraxellales,0.0
+order_Lactobacillales,0.0
+order_Enterobacterales,0.0
+family_Moraxellaceae,0.0
+family_Mycobacteriaceae,0.0
+family_Enterococcaceae,0.0
+species_clean_Pseudomonas aeruginosa,0.0
+species_clean_Staphylococcus aureus,0.0
+genus_Acinetobacter,0.0
+log10_genome_length,0.0
+log10_contig_n50,0.0
+isolation_source_cerebral spinal fluid; CSF,0.0
+log10_contigs,0.0
+isolation_source_sacrum,0.0
+isolation_source_sterile tissue of foot,0.0
+amr_gene_vraS,0.0
+isolation_source_respiratory tract,0.0
+isolation_source_perineum,0.0
+isolation_source_nasopharynx,0.0
+species_clean_Mycobacterium tuberculosis,0.0
+species_clean_Enterococcus faecium,0.0
+isolation_source_trach tube,0.0
+genus_Mycobacterium,0.0
+genus_Pseudomonas,0.0
+genus_Salmonella,0.0
+genus_Enterococcus,0.0
+species_clean_Neisseria gonorrhoeae,0.0
+genus_Escherichia,0.0
+genus_Klebsiella,0.0
+genus_Neisseria,0.0
+genus_Streptococcus,0.0
+genus_Staphylococcus,0.0
+phylum_Actinomycetota,0.0
+class_Betaproteobacteria,0.0
+antibiotic_clean_cefixime,0.0
+amr_gene_patB,0.0
+amr_gene_murZ,0.0
+amr_gene_murA1,0.0
+"amr_gene_inhA, fabI",0.0
+amr_gene_kasA,0.0
+antibiotic_clean_cephalothin,0.0
+amr_gene_gyrB,0.0
+amr_gene_ileRS,0.0
+antibiotic_clean_doripenem,0.0
+amr_gene_pgsA,0.0
+amr_gene_rpoC,0.0
+family_Neisseriaceae,0.0
+family_Pseudomonadaceae,0.0
+family_Staphylococcaceae,0.0
+family_Streptococcaceae,0.0
+order_Bacillales,0.0
+class_Bacilli,0.0
+class_Actinomycetes,0.0
+isolation_country_Saudi Arabia,0.0
+isolation_country_Thailand,0.0
+isolation_country_Colombia,0.0
+isolation_country_Australia,0.0
+isolation_country_Croatia,0.0
+testing_standard_clean_Other,0.0
+amr_gene_PgsA,0.0
+amr_gene_dhfR,0.0
+amr_gene_S12p,0.0
+amr_gene_S10p,0.0
+"amr_gene_folA, Dfr",0.0
+amr_gene_ddL,0.0
+amr_gene_fabK,0.0
+isolation_country_Israel,0.0
+isolation_country_United Kingdom,0.0
+isolation_source_National Collection of Type Cultures,0.0
+isolation_source_Groin Wnd,0.0
+isolation_source_MISC,0.0
+isolation_source_General Eye,0.0
+isolation_source_Environmental (water),0.0
+isolation_source_Excreted bodily substance; sputum,0.0
+isolation_source_Ground Beef,0.0
+isolation_source_CSF,0.0
+isolation_source_Bodily fluid; sputum,0.0
+isolation_source_BAL,0.0
+isolation_source_Bodily fluid; pancreatic fluid,0.0
+isolation_source_Bone infection,0.0
+isolation_source_Bovine,0.0
+isolation_source_Corneal Scaping,0.0
+isolation_source_FLUID,0.0
+isolation_source_STOOL,0.0
+isolation_source_SPUTUM,0.0
+amr_gene_MacB,0.0
+amr_gene_MurA,0.0
+amr_gene_MacA,0.0
+amr_gene_EF-Tu,0.0
+amr_gene_GdpD,0.0
+amr_gene_Iso-tRNA,0.0
+isolation_source_Perirectal,0.0
+amr_gene_Alr,0.0
+amr_gene_EF-G,0.0
+isolation_source_Tissue,0.0
+isolation_source_biopsy,0.0
+isolation_source_URINE,0.0
+isolation_source_urethra,0.0
+isolation_source_bodily fluid,0.0

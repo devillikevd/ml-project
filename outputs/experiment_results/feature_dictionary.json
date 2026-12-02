@@ -1,0 +1,572 @@
+[
+  {
+    "feature": "species_clean",
+    "group": "taxonomic",
+    "dtype": "categorical",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "genus",
+    "group": "taxonomic",
+    "dtype": "categorical",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "family",
+    "group": "taxonomic",
+    "dtype": "categorical",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "order",
+    "group": "taxonomic",
+    "dtype": "categorical",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "class",
+    "group": "taxonomic",
+    "dtype": "categorical",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "phylum",
+    "group": "taxonomic",
+    "dtype": "categorical",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "gram_stain",
+    "group": "taxonomic",
+    "dtype": "categorical",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "genome_length",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "gc_content",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "contigs",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "contig_n50",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "contig_l50",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "cds",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "hypothetical_cds_ratio",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "plfam_cds_ratio",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "checkm_completeness",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "checkm_contamination",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "coarse_consistency",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "fine_consistency",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "log10_genome_length",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "log10_contig_n50",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "log10_contigs",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "cds_per_kb",
+    "group": "genome_stats",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  },
+  {
+    "feature": "amr_gene_total_hits",
+    "group": "amr_genomic",
+    "dtype": "numeric",
+    "source": "BV-BRC sp_gene (CARD/PATRIC/NDARO)"
+  },
+  {
+    "feature": "amr_unique_genes",
+    "group": "amr_genomic",
+    "dtype": "numeric",
+    "source": "BV-BRC sp_gene (CARD/PATRIC/NDARO)"
+  },
+  {
+    "feature": "amr_card_hits",
+    "group": "amr_genomic",
+    "dtype": "numeric",
+    "source": "BV-BRC sp_gene (CARD/PATRIC/NDARO)"
+  },
+  {
+    "feature": "amr_patric_hits",
+    "group": "amr_genomic",
+    "dtype": "numeric",
+    "source": "BV-BRC sp_gene (CARD/PATRIC/NDARO)"
+  },
+  {
+    "feature": "amr_ndaro_hits",
+    "group": "amr_genomic",
+    "dtype": "numeric",
+    "source": "BV-BRC sp_gene (CARD/PATRIC/NDARO)"
+  },
+  {
+    "feature": "amr_mean_identity",
+    "group": "amr_genomic",
+    "dtype": "numeric",
+    "source": "BV-BRC sp_gene (CARD/PATRIC/NDARO)"
+  },
+  {
+    "feature": "amr_gene_rpoB",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_gyrB",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_gyrA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_rpoC",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_gidB",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_folP",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_rho",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_parC",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_rpsJ",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_fusA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_pgsA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_rpsL",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_rplF",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_tetA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_fabF",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_murZ",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_tuf",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_dxr",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_murA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_alr",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_EF-Tu",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_Alr",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_folA, Dfr",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_Iso-tRNA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_PgsA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_inhA, fabI",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_S10p",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_EF-G",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_S12p",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_MurA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_Ddl",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_kasA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_ileS",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_tetM",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_fabK",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_dhfR",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_pbp2B",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_ddL",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_ileRS",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_murA1",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_rrmA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_vraS",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_pbpX",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_fabI",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_yheI_2",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_patB",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_parE",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_pbp1A",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_GdpD",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_vraR_1",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_OxyR",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_EmrAB-TolC",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_MacB",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_MacA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_mdfA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_ddl",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_msbA_3",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_katG",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_acrA",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "amr_gene_vraR_2",
+    "group": "amr_genomic",
+    "dtype": "binary",
+    "source": "BV-BRC sp_gene presence/absence"
+  },
+  {
+    "feature": "antibiotic_clean",
+    "group": "metadata",
+    "dtype": "categorical",
+    "source": "BV-BRC genome/genome_amr"
+  },
+  {
+    "feature": "testing_standard_clean",
+    "group": "metadata",
+    "dtype": "categorical",
+    "source": "BV-BRC genome/genome_amr"
+  },
+  {
+    "feature": "isolation_country",
+    "group": "metadata",
+    "dtype": "categorical",
+    "source": "BV-BRC genome/genome_amr"
+  },
+  {
+    "feature": "geographic_group",
+    "group": "metadata",
+    "dtype": "categorical",
+    "source": "BV-BRC genome/genome_amr"
+  },
+  {
+    "feature": "isolation_source",
+    "group": "metadata",
+    "dtype": "categorical",
+    "source": "BV-BRC genome/genome_amr"
+  },
+  {
+    "feature": "collection_year",
+    "group": "metadata",
+    "dtype": "numeric",
+    "source": "BV-BRC genome"
+  }
+]

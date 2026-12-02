@@ -1,0 +1,7 @@
+model,f1_macro_mean,f1_macro_ci95_low,f1_macro_ci95_high,bal_acc_mean,bal_acc_ci95_low,bal_acc_ci95_high,roc_auc_mean,roc_auc_ci95_low,roc_auc_ci95_high
+XGBoost_Tuned,0.9071,0.8974,0.916,0.9107,0.9009,0.9201,0.9702,0.9651,0.9749
+HistGradientBoosting_Tuned,0.9045,0.8948,0.9131,0.9092,0.8994,0.9177,0.9694,0.9647,0.9737
+HistGradientBoosting,0.9013,0.8916,0.9107,0.9087,0.8992,0.918,0.9688,0.9638,0.9732
+XGBoost_SMOTE_Fold,0.8988,0.8888,0.9081,0.9025,0.8928,0.9112,0.9673,0.9624,0.9723
+XGBoost,0.8962,0.8857,0.9055,0.9037,0.8927,0.9131,0.9651,0.9601,0.9703
+GradientBoosting,0.8793,0.8666,0.8889,0.875,0.8617,0.8858,0.95,0.9437,0.9562

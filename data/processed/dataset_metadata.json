@@ -1,0 +1,66 @@
+{
+  "created_at_utc": "2026-12-01T03:34:05Z",
+  "dataset_path": "D:\\ml submission\\data\\processed\\amr_integrated.parquet",
+  "phenotype_processing": {
+    "raw_rows": 30000,
+    "lab_method_rows": 30000,
+    "dropped_unmapped_phenotype_rows": 7875,
+    "exact_duplicates_removed": 1984,
+    "conflicting_pairs_detected": 135,
+    "conflicting_rows_dropped": 270,
+    "final_clean_amr_rows": 19871
+  },
+  "validation_summary": {
+    "rows": 19871,
+    "unique_genomes": 3114,
+    "unique_species": 12,
+    "unique_antibiotics": 80
+  },
+  "class_distribution": {
+    "S": 12606,
+    "R": 6776,
+    "I": 489
+  },
+  "top_species": {
+    "Staphylococcus aureus": 3000,
+    "Pseudomonas aeruginosa": 2580,
+    "Enterococcus faecium": 2501,
+    "Salmonella enterica": 2291,
+    "Mycobacterium tuberculosis": 2054,
+    "Neisseria gonorrhoeae": 1741,
+    "Acinetobacter baumannii": 1693,
+    "Klebsiella pneumoniae": 1482,
+    "Streptococcus pneumoniae": 1263,
+    "Escherichia coli": 1175,
+    "Acinetobacter sp.": 82,
+    "Mycobacterium colombiense": 9
+  },
+  "top_antibiotics": {
+    "trimethoprim/sulfamethoxazole": 1348,
+    "ciprofloxacin": 1039,
+    "gentamicin": 1037,
+    "levofloxacin": 750,
+    "tetracycline": 745,
+    "ampicillin": 630,
+    "ceftazidime": 628,
+    "meropenem": 617,
+    "penicillin": 613,
+    "streptomycin": 599,
+    "imipenem": 555,
+    "amikacin": 553,
+    "ceftriaxone": 528,
+    "erythromycin": 506,
+    "clindamycin": 454,
+    "cefoxitin": 441,
+    "colistin": 439,
+    "tigecycline": 400,
+    "azithromycin": 397,
+    "vancomycin": 381
+  },
+  "testing_standard_distribution": {
+    "Missing": 10210,
+    "CLSI": 4665,
+    "EUCAST": 3540,
+    "Other": 1456
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "intermediate_records": 489,
+  "executed": true,
+  "metrics": {
+    "accuracy": 0.8846644552181679,
+    "balanced_accuracy": 0.6305717240218358,
+    "f1_macro": 0.645926054021561,
+    "f1_weighted": 0.8792152536341492,
+    "precision_macro": 0.7147504857202015,
+    "recall_macro": 0.6305717240218358,
+    "mcc": 0.7546528865443416,
+    "cohen_kappa": 0.7542811739319328,
+    "roc_auc_ovr_macro": 0.9375692944472879
+  }
+}

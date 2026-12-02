@@ -1,0 +1,36 @@
+{
+  "bundle_name": "best_amr_model_calibrated",
+  "saved_at_utc": "2026-12-01T04:04:30Z",
+  "software_versions": {
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pandas": "2.3.3",
+    "numpy": "2.5.4",
+    "scikit_learn": "1.7.2",
+    "xgboost": "3.3.0",
+    "joblib": "1.5.2"
+  },
+  "model_name": "XGBoost_Tuned_Calibrated",
+  "task": "binary_R_vs_S_calibrated",
+  "classes": [
+    "S",
+    "R"
+  ],
+  "metrics_test": {
+    "accuracy": 0.9138062547673532,
+    "balanced_accuracy": 0.9051991305189984,
+    "f1_macro": 0.905531709749601,
+    "f1_weighted": 0.9137707111890983,
+    "precision_macro": 0.905868048681003,
+    "recall_macro": 0.9051991305189984,
+    "mcc": 0.8110669033587425,
+    "cohen_kappa": 0.8110637541699088,
+    "precision_pos": 0.8791606367583212,
+    "recall_pos": 0.8759913482335977,
+    "f1_pos": 0.8775731310942578,
+    "roc_auc": 0.9704853903744285,
+    "pr_auc": 0.9488805445298222,
+    "brier_score": 0.0642049531416253
+  },
+  "random_seed": 42
+}

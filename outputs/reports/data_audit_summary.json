@@ -1,0 +1,601 @@
+{
+  "raw_amr": {
+    "total_records": 30000,
+    "unique_genomes": 3838,
+    "unique_antibiotics_raw": 89,
+    "evidence_counts": {
+      "Laboratory Method": 30000
+    },
+    "raw_phenotype_counts": {
+      "Susceptible": 13971,
+      "Resistant": 7598,
+      "Missing": 7518,
+      "Intermediate": 556,
+      "Nonsusceptible": 341,
+      "Reduced Susceptibility": 16
+    }
+  },
+  "processed_amr": {
+    "total_records": 19871,
+    "unique_genomes": 3114,
+    "unique_species": 12,
+    "unique_antibiotics": 80,
+    "phenotype_counts": {
+      "S": 12606,
+      "R": 6776,
+      "I": 489
+    },
+    "phenotype_proportions": {
+      "S": 0.6344,
+      "R": 0.341,
+      "I": 0.0246
+    },
+    "testing_standard_counts": {
+      "Missing": 10210,
+      "CLSI": 4665,
+      "EUCAST": 3540,
+      "Other": 1456
+    },
+    "laboratory_typing_method_counts": {
+      "Missing": 8128,
+      "Broth dilution": 4404,
+      "Agar dilution": 3528,
+      "MIC": 1617,
+      "Disk diffusion": 1611,
+      "Vitek_2-P607_card": 561,
+      "Vitek2 AST-GP67 cards": 22
+    }
+  },
+  "missingness_percent": {
+    "measurement_unit": 80.74,
+    "mic_numeric_eda": 73.42,
+    "testing_standard_year": 67.62,
+    "testing_standard": 51.38,
+    "laboratory_typing_method": 40.9,
+    "pmid": 35.36,
+    "refseq_cds": 31.39,
+    "collection_year": 31.34,
+    "measurement_sign": 9.0,
+    "measurement": 6.84,
+    "measurement_value": 6.84,
+    "amr_mean_identity": 0.1,
+    "genome_name": 0.0,
+    "resistant_phenotype": 0.0,
+    "genome_id": 0.0,
+    "date_inserted": 0.0,
+    "taxon_id": 0.0,
+    "date_modified": 0.0,
+    "antibiotic_clean": 0.0,
+    "phenotype_code": 0.0,
+    "id": 0.0,
+    "antibiotic": 0.0,
+    "evidence": 0.0,
+    "genus": 0.0,
+    "species": 0.0,
+    "testing_standard_clean": 0.0,
+    "family": 0.0,
+    "genome_length": 0.0,
+    "gc_content": 0.0,
+    "class": 0.0,
+    "order": 0.0,
+    "contig_n50": 0.0,
+    "contig_l50": 0.0,
+    "cds": 0.0,
+    "patric_cds": 0.0,
+    "hypothetical_cds": 0.0,
+    "hypothetical_cds_ratio": 0.0,
+    "contigs": 0.0,
+    "phylum": 0.0,
+    "checkm_completeness": 0.0,
+    "plfam_cds_ratio": 0.0,
+    "checkm_contamination": 0.0,
+    "coarse_consistency": 0.0,
+    "isolation_country": 0.0,
+    "geographic_group": 0.0,
+    "fine_consistency": 0.0,
+    "genome_quality": 0.0,
+    "gram_stain": 0.0,
+    "isolation_source": 0.0,
+    "amr_unique_genes": 0.0,
+    "amr_gene_total_hits": 0.0,
+    "amr_card_hits": 0.0,
+    "amr_patric_hits": 0.0,
+    "amr_ndaro_hits": 0.0,
+    "species_clean": 0.0
+  },
+  "top_15_species": [
+    {
+      "species_clean": "Staphylococcus aureus",
+      "records": 3000,
+      "unique_genomes": 301,
+      "resistant": 402,
+      "susceptible": 2592,
+      "intermediate": 6,
+      "resistant_rate": 0.134
+    },
+    {
+      "species_clean": "Pseudomonas aeruginosa",
+      "records": 2580,
+      "unique_genomes": 464,
+      "resistant": 618,
+      "susceptible": 1841,
+      "intermediate": 121,
+      "resistant_rate": 0.2395
+    },
+    {
+      "species_clean": "Enterococcus faecium",
+      "records": 2501,
+      "unique_genomes": 313,
+      "resistant": 1075,
+      "susceptible": 1367,
+      "intermediate": 59,
+      "resistant_rate": 0.4298
+    },
+    {
+      "species_clean": "Salmonella enterica",
+      "records": 2291,
+      "unique_genomes": 170,
+      "resistant": 429,
+      "susceptible": 1861,
+      "intermediate": 1,
+      "resistant_rate": 0.1873
+    },
+    {
+      "species_clean": "Mycobacterium tuberculosis",
+      "records": 2054,
+      "unique_genomes": 248,
+      "resistant": 1064,
+      "susceptible": 990,
+      "intermediate": 0,
+      "resistant_rate": 0.518
+    },
+    {
+      "species_clean": "Neisseria gonorrhoeae",
+      "records": 1741,
+      "unique_genomes": 314,
+      "resistant": 217,
+      "susceptible": 1524,
+      "intermediate": 0,
+      "resistant_rate": 0.1246
+    },
+    {
+      "species_clean": "Acinetobacter baumannii",
+      "records": 1693,
+      "unique_genomes": 331,
+      "resistant": 1252,
+      "susceptible": 368,
+      "intermediate": 73,
+      "resistant_rate": 0.7395
+    },
+    {
+      "species_clean": "Klebsiella pneumoniae",
+      "records": 1482,
+      "unique_genomes": 98,
+      "resistant": 982,
+      "susceptible": 377,
+      "intermediate": 123,
+      "resistant_rate": 0.6626
+    },
+    {
+      "species_clean": "Streptococcus pneumoniae",
+      "records": 1263,
+      "unique_genomes": 700,
+      "resistant": 529,
+      "susceptible": 639,
+      "intermediate": 95,
+      "resistant_rate": 0.4188
+    },
+    {
+      "species_clean": "Escherichia coli",
+      "records": 1175,
+      "unique_genomes": 131,
+      "resistant": 202,
+      "susceptible": 962,
+      "intermediate": 11,
+      "resistant_rate": 0.1719
+    },
+    {
+      "species_clean": "Acinetobacter sp.",
+      "records": 82,
+      "unique_genomes": 43,
+      "resistant": 2,
+      "susceptible": 80,
+      "intermediate": 0,
+      "resistant_rate": 0.0244
+    },
+    {
+      "species_clean": "Mycobacterium colombiense",
+      "records": 9,
+      "unique_genomes": 1,
+      "resistant": 4,
+      "susceptible": 5,
+      "intermediate": 0,
+      "resistant_rate": 0.4444
+    }
+  ],
+  "top_20_antibiotics": [
+    {
+      "antibiotic_clean": "trimethoprim/sulfamethoxazole",
+      "records": 1348,
+      "unique_genomes": 1348,
+      "resistant": 671,
+      "susceptible": 594,
+      "intermediate": 83,
+      "resistant_rate": 0.4978
+    },
+    {
+      "antibiotic_clean": "ciprofloxacin",
+      "records": 1039,
+      "unique_genomes": 1039,
+      "resistant": 365,
+      "susceptible": 658,
+      "intermediate": 16,
+      "resistant_rate": 0.3513
+    },
+    {
+      "antibiotic_clean": "gentamicin",
+      "records": 1037,
+      "unique_genomes": 1037,
+      "resistant": 186,
+      "susceptible": 837,
+      "intermediate": 14,
+      "resistant_rate": 0.1794
+    },
+    {
+      "antibiotic_clean": "levofloxacin",
+      "records": 750,
+      "unique_genomes": 750,
+      "resistant": 250,
+      "susceptible": 472,
+      "intermediate": 28,
+      "resistant_rate": 0.3333
+    },
+    {
+      "antibiotic_clean": "tetracycline",
+      "records": 745,
+      "unique_genomes": 745,
+      "resistant": 272,
+      "susceptible": 470,
+      "intermediate": 3,
+      "resistant_rate": 0.3651
+    },
+    {
+      "antibiotic_clean": "ampicillin",
+      "records": 630,
+      "unique_genomes": 630,
+      "resistant": 362,
+      "susceptible": 255,
+      "intermediate": 13,
+      "resistant_rate": 0.5746
+    },
+    {
+      "antibiotic_clean": "ceftazidime",
+      "records": 628,
+      "unique_genomes": 628,
+      "resistant": 283,
+      "susceptible": 319,
+      "intermediate": 26,
+      "resistant_rate": 0.4506
+    },
+    {
+      "antibiotic_clean": "meropenem",
+      "records": 617,
+      "unique_genomes": 617,
+      "resistant": 297,
+      "susceptible": 291,
+      "intermediate": 29,
+      "resistant_rate": 0.4814
+    },
+    {
+      "antibiotic_clean": "penicillin",
+      "records": 613,
+      "unique_genomes": 613,
+      "resistant": 363,
+      "susceptible": 245,
+      "intermediate": 5,
+      "resistant_rate": 0.5922
+    },
+    {
+      "antibiotic_clean": "streptomycin",
+      "records": 599,
+      "unique_genomes": 599,
+      "resistant": 301,
+      "susceptible": 298,
+      "intermediate": 0,
+      "resistant_rate": 0.5025
+    },
+    {
+      "antibiotic_clean": "imipenem",
+      "records": 555,
+      "unique_genomes": 555,
+      "resistant": 287,
+      "susceptible": 255,
+      "intermediate": 13,
+      "resistant_rate": 0.5171
+    },
+    {
+      "antibiotic_clean": "amikacin",
+      "records": 553,
+      "unique_genomes": 553,
+      "resistant": 152,
+      "susceptible": 359,
+      "intermediate": 42,
+      "resistant_rate": 0.2749
+    },
+    {
+      "antibiotic_clean": "ceftriaxone",
+      "records": 528,
+      "unique_genomes": 528,
+      "resistant": 90,
+      "susceptible": 434,
+      "intermediate": 4,
+      "resistant_rate": 0.1705
+    },
+    {
+      "antibiotic_clean": "erythromycin",
+      "records": 506,
+      "unique_genomes": 506,
+      "resistant": 210,
+      "susceptible": 281,
+      "intermediate": 15,
+      "resistant_rate": 0.415
+    },
+    {
+      "antibiotic_clean": "clindamycin",
+      "records": 454,
+      "unique_genomes": 454,
+      "resistant": 190,
+      "susceptible": 263,
+      "intermediate": 1,
+      "resistant_rate": 0.4185
+    },
+    {
+      "antibiotic_clean": "cefoxitin",
+      "records": 441,
+      "unique_genomes": 441,
+      "resistant": 67,
+      "susceptible": 374,
+      "intermediate": 0,
+      "resistant_rate": 0.1519
+    },
+    {
+      "antibiotic_clean": "colistin",
+      "records": 439,
+      "unique_genomes": 439,
+      "resistant": 14,
+      "susceptible": 412,
+      "intermediate": 13,
+      "resistant_rate": 0.0319
+    },
+    {
+      "antibiotic_clean": "tigecycline",
+      "records": 400,
+      "unique_genomes": 400,
+      "resistant": 2,
+      "susceptible": 393,
+      "intermediate": 5,
+      "resistant_rate": 0.005
+    },
+    {
+      "antibiotic_clean": "azithromycin",
+      "records": 397,
+      "unique_genomes": 397,
+      "resistant": 19,
+      "susceptible": 378,
+      "intermediate": 0,
+      "resistant_rate": 0.0479
+    },
+    {
+      "antibiotic_clean": "vancomycin",
+      "records": 381,
+      "unique_genomes": 381,
+      "resistant": 75,
+      "susceptible": 306,
+      "intermediate": 0,
+      "resistant_rate": 0.1969
+    }
+  ],
+  "feasible_species_antibiotic_pairs_min30": 37,
+  "top_20_pairs": [
+    {
+      "species_clean": "Streptococcus pneumoniae",
+      "antibiotic_clean": "trimethoprim/sulfamethoxazole",
+      "records": 700,
+      "unique_genomes": 700,
+      "resistant": 482,
+      "susceptible": 137,
+      "intermediate": 81,
+      "min_binary_class": 137
+    },
+    {
+      "species_clean": "Pseudomonas aeruginosa",
+      "antibiotic_clean": "amikacin",
+      "records": 375,
+      "unique_genomes": 375,
+      "resistant": 74,
+      "susceptible": 285,
+      "intermediate": 16,
+      "min_binary_class": 74
+    },
+    {
+      "species_clean": "Pseudomonas aeruginosa",
+      "antibiotic_clean": "levofloxacin",
+      "records": 374,
+      "unique_genomes": 374,
+      "resistant": 144,
+      "susceptible": 207,
+      "intermediate": 23,
+      "min_binary_class": 144
+    },
+    {
+      "species_clean": "Pseudomonas aeruginosa",
+      "antibiotic_clean": "colistin",
+      "records": 346,
+      "unique_genomes": 346,
+      "resistant": 2,
+      "susceptible": 331,
+      "intermediate": 13,
+      "min_binary_class": 2
+    },
+    {
+      "species_clean": "Streptococcus pneumoniae",
+      "antibiotic_clean": "beta-lactam",
+      "records": 342,
+      "unique_genomes": 342,
+      "resistant": 0,
+      "susceptible": 342,
+      "intermediate": 0,
+      "min_binary_class": 0
+    },
+    {
+      "species_clean": "Pseudomonas aeruginosa",
+      "antibiotic_clean": "ceftazidime",
+      "records": 339,
+      "unique_genomes": 339,
+      "resistant": 118,
+      "susceptible": 199,
+      "intermediate": 22,
+      "min_binary_class": 118
+    },
+    {
+      "species_clean": "Pseudomonas aeruginosa",
+      "antibiotic_clean": "meropenem",
+      "records": 336,
+      "unique_genomes": 336,
+      "resistant": 158,
+      "susceptible": 153,
+      "intermediate": 25,
+      "min_binary_class": 153
+    },
+    {
+      "species_clean": "Enterococcus faecium",
+      "antibiotic_clean": "vancomycin",
+      "records": 313,
+      "unique_genomes": 313,
+      "resistant": 75,
+      "susceptible": 238,
+      "intermediate": 0,
+      "min_binary_class": 75
+    },
+    {
+      "species_clean": "Enterococcus faecium",
+      "antibiotic_clean": "ampicillin",
+      "records": 313,
+      "unique_genomes": 313,
+      "resistant": 221,
+      "susceptible": 79,
+      "intermediate": 13,
+      "min_binary_class": 79
+    },
+    {
+      "species_clean": "Acinetobacter baumannii",
+      "antibiotic_clean": "imipenem",
+      "records": 308,
+      "unique_genomes": 308,
+      "resistant": 200,
+      "susceptible": 100,
+      "intermediate": 8,
+      "min_binary_class": 100
+    },
+    {
+      "species_clean": "Staphylococcus aureus",
+      "antibiotic_clean": "gentamicin",
+      "records": 301,
+      "unique_genomes": 301,
+      "resistant": 6,
+      "susceptible": 295,
+      "intermediate": 0,
+      "min_binary_class": 6
+    },
+    {
+      "species_clean": "Staphylococcus aureus",
+      "antibiotic_clean": "erythromycin",
+      "records": 301,
+      "unique_genomes": 301,
+      "resistant": 24,
+      "susceptible": 276,
+      "intermediate": 1,
+      "min_binary_class": 24
+    },
+    {
+      "species_clean": "Staphylococcus aureus",
+      "antibiotic_clean": "fusidic acid",
+      "records": 299,
+      "unique_genomes": 299,
+      "resistant": 8,
+      "susceptible": 291,
+      "intermediate": 0,
+      "min_binary_class": 8
+    },
+    {
+      "species_clean": "Staphylococcus aureus",
+      "antibiotic_clean": "penicillin",
+      "records": 299,
+      "unique_genomes": 299,
+      "resistant": 262,
+      "susceptible": 37,
+      "intermediate": 0,
+      "min_binary_class": 37
+    },
+    {
+      "species_clean": "Neisseria gonorrhoeae",
+      "antibiotic_clean": "spectinomycin",
+      "records": 297,
+      "unique_genomes": 297,
+      "resistant": 0,
+      "susceptible": 297,
+      "intermediate": 0,
+      "min_binary_class": 0
+    },
+    {
+      "species_clean": "Neisseria gonorrhoeae",
+      "antibiotic_clean": "penicillin",
+      "records": 297,
+      "unique_genomes": 297,
+      "resistant": 93,
+      "susceptible": 204,
+      "intermediate": 0,
+      "min_binary_class": 93
+    },
+    {
+      "species_clean": "Neisseria gonorrhoeae",
+      "antibiotic_clean": "ciprofloxacin",
+      "records": 297,
+      "unique_genomes": 297,
+      "resistant": 105,
+      "susceptible": 192,
+      "intermediate": 0,
+      "min_binary_class": 105
+    },
+    {
+      "species_clean": "Neisseria gonorrhoeae",
+      "antibiotic_clean": "ceftriaxone",
+      "records": 297,
+      "unique_genomes": 297,
+      "resistant": 0,
+      "susceptible": 297,
+      "intermediate": 0,
+      "min_binary_class": 0
+    },
+    {
+      "species_clean": "Neisseria gonorrhoeae",
+      "antibiotic_clean": "tetracycline",
+      "records": 277,
+      "unique_genomes": 277,
+      "resistant": 0,
+      "susceptible": 277,
+      "intermediate": 0,
+      "min_binary_class": 0
+    },
+    {
+      "species_clean": "Neisseria gonorrhoeae",
+      "antibiotic_clean": "azithromycin",
+      "records": 259,
+      "unique_genomes": 259,
+      "resistant": 19,
+      "susceptible": 240,
+      "intermediate": 0,
+      "min_binary_class": 19
+    }
+  ]
+}

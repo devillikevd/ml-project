@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# Data & Large Artifacts (keep directory structure via .gitkeep)
+data/raw/*.json
+data/raw/*.csv
+data/raw/*.parquet
+data/raw/amr_pages/
+data/raw/.amr_download_checkpoint.json
+data/interim/*.parquet
+data/interim/*.csv
+data/processed/*.parquet
+data/processed/*.csv
+models/*.joblib
+models/*.pkl
+logs/*.log
+
+# Testing & Cache
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
