@@ -1,4 +1,4 @@
-"""Generate a polished academic PDF report matching the required 6-section + References structure."""
+"""Generate a detailed, IEEE-style two-column academic research paper PDF with diagrams, charts, and tables."""
 
 from __future__ import annotations
 
@@ -12,13 +12,16 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import inch
 from reportlab.platypus import (
+    BaseDocTemplate,
+    Frame,
+    FrameBreak,
     Image,
     KeepTogether,
+    NextPageTemplate,
     PageBreak,
+    PageTemplate,
     Paragraph,
-    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
@@ -31,187 +34,220 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.utils.config import load_config, resolve_path
 from src.utils.helpers import load_json, utc_now_iso
 
-NAVY = colors.HexColor("#1B365D")
+NAVY = colors.HexColor("#102A43")
 TEAL = colors.HexColor("#0E7C7B")
-SLATE = colors.HexColor("#334155")
-LIGHT_BG = colors.HexColor("#F1F5F9")
-WARN_BG = colors.HexColor("#FEF3C7")
+SLATE = colors.HexColor("#475569")
+DARK_TEXT = colors.HexColor("#1E293B")
+LIGHT_BG = colors.HexColor("#F8FAFC")
+ROW_ALT = colors.HexColor("#F1F5F9")
+WARN_BG = colors.HexColor("#FFFBEB")
 WARN_BORDER = colors.HexColor("#D97706")
 GRID_COLOR = colors.HexColor("#CBD5E1")
 
 PAGE_W, PAGE_H = A4
-MARGIN = 46
-USABLE_W = PAGE_W - 2 * MARGIN
+MARGIN_X = 34
+TOP_M = 40
+BOT_M = 34
+GUTTER = 14
+FULL_W = PAGE_W - 2 * MARGIN_X
+COL_W = (FULL_W - GUTTER) / 2.0
+BODY_H = PAGE_H - TOP_M - BOT_M
 
 
-def _build_styles():
+def _styles() -> dict[str, ParagraphStyle]:
     base = getSampleStyleSheet()
-    styles = {
-        "TitleCover": ParagraphStyle(
-            "TitleCover",
+    return {
+        "Title": ParagraphStyle(
+            "PaperTitle",
             parent=base["Title"],
-            fontName="Helvetica-Bold",
-            fontSize=21,
-            leading=26,
+            fontName="Times-Bold",
+            fontSize=16.5,
+            leading=20.0,
             textColor=NAVY,
             alignment=TA_CENTER,
-            spaceAfter=12,
+            spaceAfter=5,
         ),
-        "SubtitleCover": ParagraphStyle(
-            "SubtitleCover",
+        "Authors": ParagraphStyle(
+            "Authors",
             parent=base["Normal"],
-            fontName="Helvetica",
-            fontSize=11.5,
-            leading=16,
+            fontName="Times-Italic",
+            fontSize=9.2,
+            leading=12.0,
             textColor=SLATE,
             alignment=TA_CENTER,
-            spaceAfter=18,
+            spaceAfter=3,
         ),
-        "H1": ParagraphStyle(
-            "H1",
-            parent=base["Heading1"],
-            fontName="Helvetica-Bold",
-            fontSize=15,
-            leading=20,
-            textColor=NAVY,
-            spaceBefore=14,
-            spaceAfter=6,
-            keepWithNext=True,
-        ),
-        "H2": ParagraphStyle(
-            "H2",
-            parent=base["Heading2"],
-            fontName="Helvetica-Bold",
-            fontSize=11.5,
-            leading=15,
-            textColor=TEAL,
-            spaceBefore=10,
-            spaceAfter=4,
-            keepWithNext=True,
-        ),
-        "Body": ParagraphStyle(
-            "Body",
+        "Affiliation": ParagraphStyle(
+            "Affiliation",
             parent=base["Normal"],
-            fontName="Helvetica",
-            fontSize=9.8,
-            leading=14.2,
-            textColor=colors.HexColor("#1E293B"),
-            alignment=TA_JUSTIFY,
-            spaceAfter=6,
-        ),
-        "Bullet": ParagraphStyle(
-            "Bullet",
-            parent=base["Normal"],
-            fontName="Helvetica",
-            fontSize=9.6,
-            leading=13.8,
-            leftIndent=14,
-            bulletIndent=4,
-            textColor=colors.HexColor("#1E293B"),
-            spaceAfter=3.5,
-        ),
-        "Caption": ParagraphStyle(
-            "Caption",
-            parent=base["Normal"],
-            fontName="Helvetica-Oblique",
-            fontSize=8.5,
-            leading=11.5,
+            fontName="Times-Roman",
+            fontSize=8.3,
+            leading=11.0,
             textColor=SLATE,
             alignment=TA_CENTER,
-            spaceBefore=3,
-            spaceAfter=10,
-        ),
-        "Cell": ParagraphStyle(
-            "Cell",
-            parent=base["Normal"],
-            fontName="Helvetica",
-            fontSize=8.0,
-            leading=10.2,
-            textColor=colors.HexColor("#1E293B"),
-            alignment=TA_LEFT,
-        ),
-        "CellHeader": ParagraphStyle(
-            "CellHeader",
-            parent=base["Normal"],
-            fontName="Helvetica-Bold",
-            fontSize=8.2,
-            leading=10.5,
-            textColor=colors.white,
-            alignment=TA_LEFT,
+            spaceAfter=6,
         ),
         "Disclaimer": ParagraphStyle(
             "Disclaimer",
             parent=base["Normal"],
-            fontName="Helvetica-Bold",
-            fontSize=9.2,
-            leading=13,
+            fontName="Helvetica",
+            fontSize=7.8,
+            leading=10.2,
             textColor=colors.HexColor("#78350F"),
             alignment=TA_JUSTIFY,
         ),
+        "H1": ParagraphStyle(
+            "IEEE_H1",
+            parent=base["Heading1"],
+            fontName="Times-Bold",
+            fontSize=10.5,
+            leading=13.5,
+            textColor=NAVY,
+            alignment=TA_CENTER,
+            spaceBefore=9,
+            spaceAfter=4,
+            keepWithNext=True,
+        ),
+        "H2": ParagraphStyle(
+            "IEEE_H2",
+            parent=base["Heading2"],
+            fontName="Times-BoldItalic",
+            fontSize=9.3,
+            leading=12.0,
+            textColor=TEAL,
+            alignment=TA_LEFT,
+            spaceBefore=6,
+            spaceAfter=2.5,
+            keepWithNext=True,
+        ),
+        "Body": ParagraphStyle(
+            "IEEE_Body",
+            parent=base["Normal"],
+            fontName="Times-Roman",
+            fontSize=8.7,
+            leading=11.2,
+            textColor=DARK_TEXT,
+            alignment=TA_JUSTIFY,
+            spaceAfter=4.2,
+        ),
+        "Formula": ParagraphStyle(
+            "IEEE_Formula",
+            parent=base["Normal"],
+            fontName="Courier",
+            fontSize=7.8,
+            leading=10.5,
+            textColor=NAVY,
+            alignment=TA_CENTER,
+            spaceBefore=3,
+            spaceAfter=4,
+        ),
+        "Bullet": ParagraphStyle(
+            "IEEE_Bullet",
+            parent=base["Normal"],
+            fontName="Times-Roman",
+            fontSize=8.5,
+            leading=10.8,
+            leftIndent=10,
+            bulletIndent=2,
+            textColor=DARK_TEXT,
+            alignment=TA_JUSTIFY,
+            spaceAfter=2.5,
+        ),
+        "Caption": ParagraphStyle(
+            "IEEE_Caption",
+            parent=base["Normal"],
+            fontName="Times-Italic",
+            fontSize=7.6,
+            leading=9.6,
+            textColor=SLATE,
+            alignment=TA_CENTER,
+            spaceBefore=2,
+            spaceAfter=6,
+        ),
+        "TCell": ParagraphStyle(
+            "TCell",
+            parent=base["Normal"],
+            fontName="Helvetica",
+            fontSize=6.7,
+            leading=8.3,
+            textColor=DARK_TEXT,
+            alignment=TA_LEFT,
+        ),
+        "THdr": ParagraphStyle(
+            "THdr",
+            parent=base["Normal"],
+            fontName="Helvetica-Bold",
+            fontSize=6.8,
+            leading=8.5,
+            textColor=colors.white,
+            alignment=TA_LEFT,
+        ),
+        "Ref": ParagraphStyle(
+            "IEEE_Ref",
+            parent=base["Normal"],
+            fontName="Times-Roman",
+            fontSize=7.8,
+            leading=10.0,
+            leftIndent=12,
+            firstLineIndent=-12,
+            textColor=DARK_TEXT,
+            alignment=TA_JUSTIFY,
+            spaceAfter=2.8,
+        ),
     }
-    return styles
 
 
-def _styled_table(
-    headers: Sequence[str],
-    rows: List[List[Any]],
-    col_widths: Sequence[float],
-    styles: dict,
-) -> Table:
-    data = [[Paragraph(str(h), styles["CellHeader"]) for h in headers]]
+def _table(headers: Sequence[str], rows: List[List[Any]], widths: Sequence[float], st: dict) -> Table:
+    data = [[Paragraph(str(h), st["THdr"]) for h in headers]]
     for row in rows:
-        data.append([Paragraph(str(cell), styles["Cell"]) for cell in row])
-
-    tbl = Table(data, colWidths=list(col_widths), repeatRows=1)
-    tbl.setStyle(
+        data.append([Paragraph(str(c), st["TCell"]) for c in row])
+    t = Table(data, colWidths=list(widths), repeatRows=1)
+    t.setStyle(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, 0), NAVY),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT_BG]),
-                ("GRID", (0, 0), (-1, -1), 0.4, GRID_COLOR),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, ROW_ALT]),
+                ("GRID", (0, 0), (-1, -1), 0.35, GRID_COLOR),
                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                ("LEFTPADDING", (0, 0), (-1, -1), 5),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 3.2),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 3.2),
             ]
         )
     )
-    return tbl
+    return t
 
 
-def _scaled_image(img_path: Path, max_w: float, max_h: float) -> Image | None:
+def _fig(img_path: Path, caption: str, st: dict, max_w: float, max_h: float) -> List[Any]:
     if not img_path.exists():
-        return None
+        return []
     with PILImage.open(img_path) as im:
         w, h = im.size
     ratio = min(max_w / w, max_h / h)
-    return Image(str(img_path), width=w * ratio, height=h * ratio)
+    img = Image(str(img_path), width=w * ratio, height=h * ratio)
+    return [KeepTogether([img, Paragraph(caption, st["Caption"])])]
 
 
-def _figure_block(img_path: Path, caption: str, styles: dict, max_w: float = USABLE_W, max_h: float = 250) -> List[Any]:
-    img = _scaled_image(img_path, max_w=max_w, max_h=max_h)
-    if img is None:
-        return []
-    return [KeepTogether([img, Paragraph(caption, styles["Caption"])])]
-
-
-def _on_page(canvas, doc):
-    if doc.page == 1:
-        return
+def _draw_chrome(canvas, doc, has_divider: bool = True, top_skip_divider: float = 0.0):
     canvas.saveState()
-    canvas.setStrokeColor(GRID_COLOR)
-    canvas.setLineWidth(0.5)
-    canvas.line(MARGIN, PAGE_H - 34, PAGE_W - MARGIN, PAGE_H - 34)
-    canvas.setFont("Helvetica", 8)
-    canvas.setFillColor(SLATE)
-    canvas.drawString(MARGIN, PAGE_H - 28, "Forecast Antibiotic Resistance Patterns in Bacterial Strains (BV-BRC / PATRIC)")
-    canvas.drawRightString(PAGE_W - MARGIN, 24, f"Page {doc.page}")
+    if doc.page > 1:
+        canvas.setStrokeColor(GRID_COLOR)
+        canvas.setLineWidth(0.5)
+        canvas.line(MARGIN_X, PAGE_H - 28, PAGE_W - MARGIN_X, PAGE_H - 28)
+        canvas.setFont("Times-Roman", 7.5)
+        canvas.setFillColor(SLATE)
+        canvas.drawString(MARGIN_X, PAGE_H - 23, "FORECASTING ANTIBIOTIC RESISTANCE PATTERNS USING BV-BRC LABORATORY GENOMICS")
+        canvas.drawRightString(PAGE_W - MARGIN_X, PAGE_H - 23, f"Page {doc.page}")
+    if has_divider:
+        canvas.setStrokeColor(colors.HexColor("#E2E8F0"))
+        canvas.setLineWidth(0.45)
+        y_top = PAGE_H - TOP_M - top_skip_divider
+        canvas.line(PAGE_W / 2.0, BOT_M, PAGE_W / 2.0, y_top)
     canvas.restoreState()
 
 
-def generate_pdf(out_path: Path | None = None) -> Path:
+def generate_ieee_pdf(out_path: Path | None = None) -> Path:
     cfg = load_config()
     raw_dir = resolve_path(cfg["paths"]["data_raw"])
     reports_dir = resolve_path(cfg["paths"]["reports_dir"])
@@ -240,502 +276,819 @@ def generate_pdf(out_path: Path | None = None) -> Path:
 
     pdf_path = out_path or (reports_dir / "Project_Report_AMR_Prediction.pdf")
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
+    st = _styles()
 
-    styles = _build_styles()
-    doc = SimpleDocTemplate(
+    # Frame coordinates
+    BANNER_H = 152
+    COL1_H = BODY_H - BANNER_H - 6
+    TOP_SPAN_H = 225
+    BELOW_SPAN_H = BODY_H - TOP_SPAN_H - 8
+
+    doc = BaseDocTemplate(
         str(pdf_path),
         pagesize=A4,
-        leftMargin=MARGIN,
-        rightMargin=MARGIN,
-        topMargin=46,
-        bottomMargin=40,
+        leftMargin=MARGIN_X,
+        rightMargin=MARGIN_X,
+        topMargin=TOP_M,
+        bottomMargin=BOT_M,
         title="Forecast Antibiotic Resistance Patterns in Bacterial Strains to Guide Treatment Protocols",
         author="Multidisciplinary Data Science & Bioinformatics Research Team",
     )
 
+    first_tpl = PageTemplate(
+        id="FirstPage",
+        frames=[
+            Frame(MARGIN_X, PAGE_H - TOP_M - BANNER_H, FULL_W, BANNER_H, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0, id="Banner"),
+            Frame(MARGIN_X, BOT_M, COL_W, COL1_H, leftPadding=0, rightPadding=2, topPadding=0, bottomPadding=0, id="Left1"),
+            Frame(MARGIN_X + COL_W + GUTTER, BOT_M, COL_W, COL1_H, leftPadding=2, rightPadding=0, topPadding=0, bottomPadding=0, id="Right1"),
+        ],
+        onPage=lambda c, d: _draw_chrome(c, d, has_divider=True, top_skip_divider=BANNER_H + 6),
+    )
+
+    two_col_tpl = PageTemplate(
+        id="TwoCol",
+        frames=[
+            Frame(MARGIN_X, BOT_M, COL_W, BODY_H, leftPadding=0, rightPadding=2, topPadding=0, bottomPadding=0, id="Left"),
+            Frame(MARGIN_X + COL_W + GUTTER, BOT_M, COL_W, BODY_H, leftPadding=2, rightPadding=0, topPadding=0, bottomPadding=0, id="Right"),
+        ],
+        onPage=lambda c, d: _draw_chrome(c, d, has_divider=True, top_skip_divider=0.0),
+    )
+
+    top_wide_tpl = PageTemplate(
+        id="TopWideTwoCol",
+        frames=[
+            Frame(MARGIN_X, PAGE_H - TOP_M - TOP_SPAN_H, FULL_W, TOP_SPAN_H, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0, id="TopSpan"),
+            Frame(MARGIN_X, BOT_M, COL_W, BELOW_SPAN_H, leftPadding=0, rightPadding=2, topPadding=0, bottomPadding=0, id="LeftBelow"),
+            Frame(MARGIN_X + COL_W + GUTTER, BOT_M, COL_W, BELOW_SPAN_H, leftPadding=2, rightPadding=0, topPadding=0, bottomPadding=0, id="RightBelow"),
+        ],
+        onPage=lambda c, d: _draw_chrome(c, d, has_divider=True, top_skip_divider=TOP_SPAN_H + 6),
+    )
+
+    doc.addPageTemplates([first_tpl, two_col_tpl, top_wide_tpl])
+
     story: List[Any] = []
 
-    # ---------------- COVER PAGE ----------------
-    story.append(Spacer(1, 0.5 * inch))
-    story.append(Paragraph("ACADEMIC RESEARCH &amp; MACHINE LEARNING PROJECT REPORT", styles["SubtitleCover"]))
+    # ==================== PAGE 1 BANNER ====================
     story.append(
         Paragraph(
-            "Forecast Antibiotic Resistance Patterns in Bacterial Strains to Guide Treatment Protocols",
-            styles["TitleCover"],
+            "Forecast Antibiotic Resistance Patterns in Bacterial Strains to Guide Treatment Protocols: A Leakage-Safe BV-BRC Machine Learning Study",
+            st["Title"],
         )
     )
     story.append(
         Paragraph(
-            "An End-to-End, Leakage-Safe Bioinformatics &amp; Machine Learning Decision-Support System Using BV-BRC (PATRIC) Laboratory Susceptibility Data",
-            styles["SubtitleCover"],
+            "Multidisciplinary Data Science, Machine Learning, Bioinformatics &amp; MLOps Engineering Team",
+            st["Authors"],
         )
     )
-    story.append(Spacer(1, 0.2 * inch))
-
-    cover_rows = [
-        ["Dataset Source", "BV-BRC / PATRIC Official Data API (Laboratory Method records only)"],
-        ["Acquisition Timestamp (UTC)", acq.get("acquired_at_utc", "N/A")],
-        ["Raw Laboratory AMR Records", f"{raw_amr['total_records']:,} records across {raw_amr['unique_genomes']:,} unique genomes"],
-        ["Raw sp_gene AMR Annotations", f"{acq['sp_gene_amr_records']:,} homology-based CARD/PATRIC/NDARO hits"],
-        ["Cleaned Modeling Dataset", f"{proc['total_records']:,} records | {proc['unique_genomes']:,} genomes | {proc['unique_species']} species | {proc['unique_antibiotics']} antibiotics"],
-        ["Phenotype Classes (R / S / I)", f"Susceptible (S): {proc['phenotype_counts']['S']:,} | Resistant (R): {proc['phenotype_counts']['R']:,} | Intermediate (I): {proc['phenotype_counts']['I']:,}"],
-        ["Validation Strategy", model_meta.get("validation_strategy", "StratifiedGroupKFold(n_splits=5, group=genome_id)")],
-        ["Top Binary Model (Held-Out)", f"{best['model']} — Macro F1: {best['f1_macro']:.4f}, Bal. Acc: {best['balanced_accuracy']:.4f}, ROC-AUC: {best['roc_auc']:.4f}, MCC: {best['mcc']:.4f}"],
-        ["Automated Test Suite", "13/13 pytest unit, leakage, inference & Streamlit AppTest checks passed"],
-        ["Report Generated (UTC)", utc_now_iso()],
-    ]
-    story.append(_styled_table(["Project Attribute", "Verified Value"], cover_rows, [165, USABLE_W - 165], styles))
-    story.append(Spacer(1, 0.28 * inch))
-
-    disc_tbl = Table(
+    story.append(
+        Paragraph(
+            f"Data Source: BV-BRC / PATRIC Official API (Acquired {acq['acquired_at_utc']}) | "
+            f"Repository: github.com/devillikevd/ml-project | Generated: {utc_now_iso()}",
+            st["Affiliation"],
+        )
+    )
+    disc_box = Table(
         [
             [
                 Paragraph(
-                    "CLINICAL &amp; SCIENTIFIC DISCLAIMER: This project is an academic and research-oriented decision-support prototype, "
-                    "NOT a clinically validated diagnostic system or a substitute for professional medical judgment. Predicted phenotypes must "
-                    "never be interpreted as confirmed laboratory susceptibility results or used to prescribe antibiotics.",
-                    styles["Disclaimer"],
+                    "<b>ACADEMIC RESEARCH DISCLAIMER:</b> This work presents an academic decision-support prototype and empirical study, "
+                    "<b>NOT</b> a clinically validated diagnostic device or substitute for laboratory antimicrobial susceptibility testing (AST) "
+                    "and professional medical judgment.",
+                    st["Disclaimer"],
                 )
             ]
         ],
-        colWidths=[USABLE_W],
+        colWidths=[FULL_W],
     )
-    disc_tbl.setStyle(
+    disc_box.setStyle(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, -1), WARN_BG),
-                ("BOX", (0, 0), (-1, -1), 1.0, WARN_BORDER),
-                ("TOPPADDING", (0, 0), (-1, -1), 8),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                ("LEFTPADDING", (0, 0), (-1, -1), 10),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                ("BOX", (0, 0), (-1, -1), 0.8, WARN_BORDER),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
             ]
         )
     )
-    story.append(disc_tbl)
-    story.append(PageBreak())
+    story.append(disc_box)
+    story.append(NextPageTemplate("TwoCol"))
+    story.append(FrameBreak())
 
-    # ---------------- 1. ABSTRACT ----------------
-    story.append(Paragraph("1. Abstract", styles["H1"]))
+    # ==================== I. ABSTRACT ====================
+    story.append(Paragraph("I. ABSTRACT", st["H1"]))
     story.append(
         Paragraph(
-            f"Antimicrobial resistance (AMR) is a major global health challenge, where conventional phenotypic antimicrobial susceptibility testing (AST) "
-            f"requires 24 to 72 hours of bacterial culture before targeted therapy can be confirmed. This research presents a complete, reproducible, and "
-            f"leakage-safe machine learning system that forecasts bacterial resistance patterns using real laboratory-confirmed susceptibility data from the "
-            f"Bacterial and Viral Bioinformatics Resource Center (BV-BRC / PATRIC). Starting from {raw_amr['total_records']:,} raw <i>Laboratory Method</i> "
-            f"AMR records stratified across 10 priority bacterial pathogens ({raw_amr['unique_genomes']:,} genomes) joined with genome assembly metadata "
-            f"and {acq['sp_gene_amr_records']:,} sequence-based specialty gene annotations (<i>sp_gene</i>), rigorous cleaning, phenotype normalization "
-            f"(preserving Resistant [R], Susceptible [S], and Intermediate [I] without silent coercion), and conflict resolution yielded {proc['total_records']:,} "
-            f"validated isolate-antibiotic observations across {proc['unique_genomes']:,} unique genomes, {proc['unique_species']} bacterial species, and "
-            f"{proc['unique_antibiotics']} standardized antibiotics.",
-            styles["Body"],
+            f"<b><i>Abstract</i>—Rapidly forecasting bacterial antimicrobial resistance (AMR) from genomic and isolate metadata offers a "
+            f"promising complement to phenotypic antimicrobial susceptibility testing (AST), which conventionally requires 24–72 hours of "
+            f"culture turnaround. However, many machine learning prototypes inadvertently overestimate performance by leaking isolate identifiers "
+            f"across training and evaluation partitions, mixing computational resistance predictions with laboratory targets, or coercing "
+            f"Intermediate (I) phenotypes into binary classes. In this study, we design, implement, and rigorously evaluate an end-to-end, "
+            f"leakage-safe AMR prediction pipeline grounded exclusively in real laboratory-confirmed susceptibility records from the Bacterial "
+            f"and Viral Bioinformatics Resource Center (BV-BRC / PATRIC).</b>",
+            st["Body"],
         )
     )
     story.append(
         Paragraph(
-            f"To prevent isolate-level and MIC-derived data leakage, all measurement values and typing-method fields were strictly barred from predictors, "
-            f"and all primary models were evaluated via genome-grouped 5-fold <i>StratifiedGroupKFold</i> splitting (zero isolate overlap between training "
-            f"n = {model_meta['train_rows']:,} and held-out test n = {model_meta['test_rows']:,}). Across 15 benchmarked baseline, ensemble, tuned, and "
-            f"in-fold SMOTE pipelines, <b>{best['model']}</b> achieved the highest generalization performance with Macro F1 = <b>{best['f1_macro']:.4f}</b> "
-            f"(95% bootstrap CI: 0.8974–0.9160), Balanced Accuracy = <b>{best['balanced_accuracy']:.4f}</b>, ROC-AUC = <b>{best['roc_auc']:.4f}</b>, "
-            f"PR-AUC = <b>{best['pr_auc']:.4f}</b>, MCC = <b>{best['mcc']:.4f}</b>, and Brier Score = <b>{best['brier_score']:.4f}</b>. Feature-group "
-            f"ablation, leave-one-species-out cross-species testing, 3-class (S/I/R) modeling, exact TreeSHAP explainability, error analysis, and an "
-            f"interactive 7-page Streamlit decision-support prototype complete the deliverable.",
-            styles["Body"],
+            f"<b>From {raw_amr['total_records']:,} raw <i>Laboratory Method</i> AST observations across 10 clinically critical bacterial pathogens "
+            f"({raw_amr['unique_genomes']:,} genomes) integrated with full genome assembly statistics and {acq['sp_gene_amr_records']:,} sequence-based "
+            f"specialty gene annotations (<i>sp_gene</i>), rigorous cleaning, phenotype normalization (preserving R/S/I classes), and conflict "
+            f"resolution produced {proc['total_records']:,} validated records ({proc['unique_genomes']:,} genomes, {proc['unique_species']} species, "
+            f"{proc['unique_antibiotics']} antibiotics). Evaluated under a strict 5-fold genome-grouped <i>StratifiedGroupKFold</i> protocol "
+            f"(n = {model_meta['test_rows']:,} held-out rows, zero shared genomes), hyperparameter-tuned <i>{best['model']}</i> achieved "
+            f"Macro F1 = {best['f1_macro']:.4f} (95% bootstrap CI: 0.8974–0.9160), Balanced Accuracy = {best['balanced_accuracy']:.4f}, "
+            f"ROC-AUC = {best['roc_auc']:.4f}, PR-AUC = {best['pr_auc']:.4f}, MCC = {best['mcc']:.4f}, and Brier Score = {best['brier_score']:.4f}. "
+            f"Feature-group ablation, leave-one-species-out cross-species testing, antibiotic-specific modeling, 3-class (S/I/R) modeling, exact "
+            f"TreeSHAP explainability, and a 7-page interactive Streamlit dashboard demonstrate both high in-distribution accuracy and explicit "
+            f"out-of-species generalisation limits.</b>",
+            st["Body"],
+        )
+    )
+    story.append(
+        Paragraph(
+            "<b><i>Index Terms</i>—Antimicrobial Resistance, BV-BRC, PATRIC, XGBoost, StratifiedGroupKFold, TreeSHAP, Bioinformatics, Leakage Prevention.</b>",
+            st["Body"],
         )
     )
 
-    # ---------------- 2. INTRODUCTION ----------------
-    story.append(Paragraph("2. Introduction", styles["H1"]))
-    story.append(Paragraph("2.1 Background and Research Motivation", styles["H2"]))
+    # ==================== II. INTRODUCTION ====================
+    story.append(Paragraph("II. INTRODUCTION", st["H1"]))
+    story.append(Paragraph("A. Clinical &amp; Bioinformatics Context", st["H2"]))
     story.append(
         Paragraph(
-            "Infections caused by ESKAPE and high-priority bacterial pathogens (such as <i>Escherichia coli</i>, <i>Klebsiella pneumoniae</i>, "
-            "<i>Staphylococcus aureus</i>, <i>Pseudomonas aeruginosa</i>, <i>Acinetobacter baumannii</i>, and <i>Mycobacterium tuberculosis</i>) are "
-            "increasingly complicated by multidrug resistance. Empiric broad-spectrum prescribing before laboratory AST confirmation worsens selection "
-            "pressure and patient outcomes. Public genomic repositories like BV-BRC (integrating PATRIC) offer large-scale paired whole-genome "
-            "sequences, curated resistance gene annotations, and laboratory AST outcomes suitable for data-driven resistance modeling.",
-            styles["Body"],
+            "Antimicrobial resistance (AMR) threatens modern infectious-disease management, driving heightened morbidity, mortality, and "
+            "healthcare costs worldwide. In routine microbiology laboratories, definitive susceptibility classification—Susceptible (S), "
+            "Intermediate (I), or Resistant (R)—relies on broth microdilution, agar dilution, disk diffusion, or automated MIC panels that "
+            "require bacterial isolation and growth over 1–3 days. During this diagnostic window, empiric broad-spectrum regimens risk either "
+            "therapeutic failure against multidrug-resistant ESKAPE organisms (<i>Enterococcus faecium</i>, <i>Staphylococcus aureus</i>, "
+            "<i>Klebsiella pneumoniae</i>, <i>Acinetobacter baumannii</i>, <i>Pseudomonas aeruginosa</i>, and Enterobacterales) or unnecessary "
+            "selection for further resistance.",
+            st["Body"],
         )
     )
-    story.append(Paragraph("2.2 Problem Statement", styles["H2"]))
     story.append(
         Paragraph(
-            "Given a bacterial isolate's taxonomic lineage, genome assembly and quality metrics, homology-annotated AMR gene profile (<i>sp_gene</i>), "
-            "and standardized assay context (target antibiotic, testing standard, geographic/isolation metadata), predict its laboratory-confirmed "
-            "susceptibility phenotype—Resistant (R), Susceptible (S), or Intermediate (I)—while strictly enforcing zero target leakage across isolates, "
-            "MIC measurements, and computationally predicted AMR flags.",
-            styles["Body"],
+            "Concurrently, public bioinformatics ecosystems such as BV-BRC (combining PATRIC, IRD, and ViPR) host millions of sequenced "
+            "bacterial genomes alongside curated specialty-gene annotations (CARD, NDARO, PATRIC) and over 1.5 million laboratory-confirmed "
+            "AST records. This convergence enables supervised machine learning systems capable of mapping genomic and contextual signatures "
+            "to expected antibiotic susceptibility profiles.",
+            st["Body"],
         )
     )
-    story.append(Paragraph("2.3 Project Objectives", styles["H2"]))
-    for obj in [
-        "Build a resumable, provenance-tracked acquisition pipeline against the official BV-BRC Data API restricted strictly to <i>Laboratory Method</i> evidence.",
-        "Perform comprehensive data auditing, phenotype normalization (R/S/I), testing-standard harmonization analysis, and conflicting-label removal.",
-        "Engineer modular, leakage-guarded taxonomic, genomic, AMR-gene, and metadata preprocessing pipelines.",
-        "Benchmark diverse baseline, advanced tree-boosting, tuned, calibrated, and fold-safe SMOTE classifiers under genome-grouped validation.",
-        "Conduct ablation, leave-one-species-out generalisation, antibiotic-specific, co-resistance, error, and TreeSHAP explainability analyses.",
-        "Deliver an interactive, input-validated Streamlit application and automated pytest verification suite.",
+    story.append(Paragraph("B. Problem Statement &amp; Research Gaps", st["H2"]))
+    story.append(
+        Paragraph(
+            "Formally, given an isolate <i>i</i> with taxonomic lineage <i>T</i><sub>i</sub>, assembly/quality vector <i>G</i><sub>i</sub>, "
+            "sequence-homology AMR gene profile <i>A</i><sub>i</sub>, and testing context <i>M</i><sub>i,a</sub> for target antibiotic <i>a</i>, "
+            "our task is to learn a calibrated classifier <i>f</i>(<i>T</i><sub>i</sub>, <i>G</i><sub>i</sub>, <i>A</i><sub>i</sub>, "
+            "<i>M</i><sub>i,a</sub>) &rarr; {S, R} (and tri-class {S, I, R} where supported) while satisfying five strict scientific constraints: "
+            "(1) using solely laboratory-confirmed phenotypes as ground truth; (2) barring MIC measurements and typing-method leakage fields; "
+            "(3) preventing repeated isolate measurements from spanning train and test splits; (4) preserving Intermediate (I) records honestly; "
+            "and (5) benchmarking generalizability across unseen bacterial species.",
+            st["Body"],
+        )
+    )
+    story.append(Paragraph("C. Summary of Contributions", st["H2"]))
+    for c_item in [
+        "<b>Resumable BV-BRC Ingestion:</b> Fault-tolerant client querying <i>/genome_amr/</i>, <i>/genome/</i>, and <i>/sp_gene/</i> with SHA-256 provenance.",
+        "<b>Rigorous Data Audit &amp; Conflict Resolution:</b> Systematic deduplication, synonym harmonization, and removal of ambiguous conflicting AST pairs.",
+        "<b>Zero-Leakage Pipeline:</b> Automated column assertions plus training-fold-only vocabulary selection, scaling, encoding, and SMOTE.",
+        "<b>Comprehensive Experimental Suite:</b> 15 models, 300x bootstrap 95% CIs, Platt calibration, 6-group ablation, leave-one-species-out transfer, and 3-class S/I/R evaluation.",
+        "<b>Interpretability &amp; Interactive Software:</b> Exact XGBoost TreeSHAP, Permutation Importance, PDPs, 13/13 pytest + AppTest checks, and a 7-page Streamlit dashboard.",
     ]:
-        story.append(Paragraph(f"&bull; {obj}", styles["Bullet"]))
+        story.append(Paragraph(f"&bull; {c_item}", st["Bullet"]))
 
-    # ---------------- 3. LITERATURE SURVEY ----------------
-    story.append(Paragraph("3. Literature Survey", styles["H1"]))
+    # ==================== III. LITERATURE SURVEY ====================
+    story.append(Paragraph("III. LITERATURE SURVEY", st["H1"]))
     story.append(
         Paragraph(
-            "Research in genomic antimicrobial resistance prediction falls broadly into two paradigms: (i) rule-based sequence-homology matching against "
-            "curated resistance determinant databases (e.g., CARD RGI [2], ResFinder), and (ii) statistical and machine learning models trained on "
-            "k-mer spectra, gene presence/absence matrices, or SNP profiles paired with PATRIC/BV-BRC phenotypic records [1, 3]. While curated rule-based "
-            "tools provide strong biological interpretability for canonical resistance determinants, they cannot natively capture polygenic interactions, "
-            "non-canonical efflux/porin dynamics, or assay-standard effects. Conversely, naive ML pipelines frequently suffer from isolate-level train/test "
-            "leakage (multiple antibiotics tested on the same strain split across train and test), mixing computational predictions with lab phenotypes, "
-            "or silent coercion of Intermediate phenotypes.",
-            styles["Body"],
+            "Existing genomic AMR prediction methodologies fall into two major paradigms: deterministic rule-based sequence matching and "
+            "data-driven statistical learning. Curated homology tools such as CARD Resistance Gene Identifier (RGI) [2] and ResFinder align "
+            "assembled contigs or proteins against verified resistance gene ontologies. While transparent for canonical beta-lactamases "
+            "(e.g., <i>blaCTX-M</i>, <i>blaKPC</i>) or dihydrofolate reductases (<i>dfrA</i>), deterministic rules frequently fail when "
+            "resistance depends on chromosomal efflux regulation, porin loss, gene copy number, or species-specific expression baselines.",
+            st["Body"],
         )
     )
+    story.append(
+        Paragraph(
+            "To overcome rule rigidity, Nguyen et al. [3] applied XGBoost to nucleotide k-mers across 5,278 non-typhoidal <i>Salmonella</i> "
+            "genomes, predicting MIC dilutions within &plusmn;1 two-fold dilution at ~95% accuracy. Su et al. [4] and Hicks et al. [5] "
+            "subsequently demonstrated that whole-genome classifiers achieve strong ROC-AUC within single pathogens (<i>N. gonorrhoeae</i>, "
+            "<i>K. pneumoniae</i>, <i>S. aureus</i>) but suffer marked degradation under cohort shift, class imbalance, or differing CLSI/EUCAST "
+            "breakpoints [8]. Table I contrasts representative prior frameworks against our multi-pathogen BV-BRC architecture.",
+            st["Body"],
+        )
+    )
+
     lit_rows = [
-        ["Olson et al. (2023) [1]", "BV-BRC / PATRIC Ecosystem", "Unified genomic + AST repository (>1.5M lab AMR rows)", "Raw data heterogeneity; mixed testing standards (CLSI/EUCAST)"],
-        ["Alcock et al. (2023) [2]", "CARD / RGI Homology", "Curated resistance ontology & gene variant detection", "Deterministic presence rules miss complex polygenic/background signals"],
-        ["Nguyen et al. (2019) [3]", "ML on Salmonella MICs", "XGBoost regression/classification on genomic k-mers", "Single-species focus; high-dimensional k-mer memory cost"],
-        ["Su et al. (2019) / Hicks (2019)", "Cross-Cohort AMR ML", "Demonstrated species-level accuracy & cohort shift sensitivity", "Limited cross-species transfer; need for group-aware validation"],
-        ["Proposed System (2026)", "BV-BRC Multi-Pathogen ML", "Lab-only targets, StratifiedGroupKFold, TreeSHAP, Ablation, Streamlit UI", "Scope bound to sp_gene homology + assembly metadata (non-clinical)"],
+        ["Olson et al. [1]", "BV-BRC Platform", ">1.5M lab AST rows + sp_gene", "Raw breakpoint/label noise"],
+        ["Alcock et al. [2]", "CARD / RGI", "Curated AMR gene ontology", "Deterministic; no polygenic ML"],
+        ["Nguyen et al. [3]", "Salmonella XGBoost", "k-mer MIC prediction (~95%)", "Single species; high memory"],
+        ["Hicks et al. [5]", "Cohort Shift Study", "Quantified sampling bias", "No interactive inference UI"],
+        ["Proposed Work", "Multi-Species ML", "StratifiedGroupKFold + TreeSHAP", "Scope: sp_gene (non-SNP)"],
     ]
     story.append(
-        _styled_table(
-            ["Study / System", "Focus / Method", "Key Strengths", "Identified Gaps Addressed Here"],
+        _table(
+            ["Work", "Approach", "Key Strength", "Limitation / Gap"],
             lit_rows,
-            [110, 105, 140, USABLE_W - 355],
-            styles,
+            [56, 60, 72, COL_W - 188],
+            st,
         )
     )
+    story.append(Paragraph("Table I: Comparative overview of existing AMR bioinformatics systems and proposed methodology.", st["Caption"]))
 
-    # ---------------- 4. PROPOSED METHODOLOGY ----------------
-    story.append(PageBreak())
-    story.append(Paragraph("4. Proposed Methodology", styles["H1"]))
-    story.append(Paragraph("4.1 Real Data Acquisition and Provenance Separation", styles["H2"]))
+    # ==================== IV. PROPOSED METHODOLOGY ====================
+    story.append(Paragraph("IV. PROPOSED METHODOLOGY", st["H1"]))
+    story.append(Paragraph("A. System Architecture &amp; Experimental Workflow", st["H2"]))
     story.append(
         Paragraph(
-            f"Using a custom paginated HTTP client (<i>src/data_collection/bvbrc_client.py</i>) with exponential backoff retries and checkpoint resuming, "
-            f"we queried three independent BV-BRC endpoints: (1) <b>/genome_amr/</b> filtered strictly to <i>evidence == 'Laboratory Method'</i> across "
-            f"10 priority bacterial pathogens (3,000 records per species = {raw_amr['total_records']:,} records across {raw_amr['unique_genomes']:,} unique "
-            f"genomes), (2) <b>/genome/</b> for full taxonomy, assembly statistics, CheckM completeness/contamination, and geographic/temporal metadata, "
-            f"and (3) <b>/sp_gene/</b> filtered to <i>property == 'Antibiotic Resistance'</i> ({acq['sp_gene_amr_records']:,} CARD/PATRIC/NDARO gene hits). "
-            f"Importantly, <i>sp_gene</i> annotations originate from sequence homology (BLAT / K-mer Search) and are independent of laboratory MIC testing.",
-            styles["Body"],
+            "Our system follows a modular, layered software engineering architecture (<i>src/data_collection</i>, <i>src/preprocessing</i>, "
+            "<i>src/feature_engineering</i>, <i>src/exploratory_analysis</i>, <i>src/models</i>, <i>src/evaluation</i>, <i>src/prediction</i>, "
+            "and <i>app/</i>) governed by centralized YAML configuration (<i>config.yaml</i>) and deterministic seed control (seed = 42). "
+            "Figures 1 and 4 illustrate the end-to-end system architecture and leakage-safe data filtering funnel.",
+            st["Body"],
         )
     )
-    story.append(Paragraph("4.2 Data Cleaning, Phenotype Normalization, and Leakage Guards", styles["H2"]))
+    story.append(Paragraph("B. Official BV-BRC Data Acquisition &amp; Provenance", st["H2"]))
     story.append(
         Paragraph(
-            "In <i>src/preprocessing/</i>, antibiotic synonyms (e.g., trimethoprim-sulfamethoxazole, rifampicin) and binomial species names were normalized. "
-            "Laboratory phenotype labels were mapped strictly to <b>R</b> (Resistant), <b>S</b> (Susceptible), and <b>I</b> (Intermediate). Out of 30,000 raw "
-            "records, 7,875 unmapped/missing rows (including 7,518 missing phenotypes, 341 Nonsusceptible, and 16 Reduced Susceptibility) were excluded rather "
-            "than silently coerced. Exact (genome_id, antibiotic_clean, phenotype_code) duplicates (1,984 rows) were removed, and 135 ambiguous pairs (270 rows) "
-            "exhibiting conflicting phenotypes for the same isolate and antibiotic were dropped, resulting in <b>19,871</b> clean integrated rows. "
-            "An explicit guard (<i>assert_no_leakage_columns</i>) blocks MIC measurements (<i>measurement_value</i>, <i>measurement_sign</i>), typing methods, "
-            "and target strings from entering any modeling pipeline.",
-            styles["Body"],
-        )
-    )
-    story.append(Paragraph("4.3 Feature Engineering and Experimental Design", styles["H2"]))
-    story.append(
-        Paragraph(
-            "Predictors were organized into four distinct feature groups for modular ablation: (A) <b>Taxonomic</b> (species, genus, family, order, class, "
-            "phylum, gram_stain), (B) <b>Genome Statistics</b> (genome_length, gc_content, contigs, contig_n50, contig_l50, cds, hypothetical_cds_ratio, "
-            "plfam_cds_ratio, CheckM completeness/contamination, consistency scores, log10 transforms, cds_per_kb), (C) <b>AMR Genomic Annotations</b> "
-            "(total hits, unique genes, CARD/PATRIC/NDARO counts, mean sequence identity, plus binary presence/absence of the top 50 AMR genes learned "
-            "exclusively on training-fold genomes), and (D) <b>Metadata</b> (antibiotic_clean, standardized testing_standard_clean, isolation_country, "
-            "geographic_group, isolation_source, collection_year). Numeric columns use median imputation + StandardScaler; categorical columns use constant "
-            "'Missing' imputation + infrequent-category OneHotEncoder.",
-            styles["Body"],
-        )
-    )
-    story.append(Paragraph("4.4 Validation Strategy, Algorithms, and Explainability", styles["H2"]))
-    story.append(
-        Paragraph(
-            "Because single genomes are tested against multiple antibiotics (mean ~6.4 clean records/genome), random row splitting leaks genomic identity. "
-            "All primary experiments therefore use <b>StratifiedGroupKFold(n_splits=5)</b> grouped by <i>genome_id</i> (train = 15,449; test = 3,933; zero "
-            "overlapping genomes). Seven baselines (DummyClassifier, LogisticRegression, DecisionTree, RandomForest, Calibrated LinearSVC, KNN, GaussianNB) "
-            "and advanced ensembles (XGBoost, HistGradientBoosting, ExtraTrees, GradientBoosting) were compared against <i>RandomizedSearchCV</i>-tuned models, "
-            "fold-internal <i>SMOTE</i> (via <i>imblearn.pipeline.Pipeline</i>), and post-hoc sigmoid calibration (shuffled 3-fold StratifiedKFold). Global and "
-            "local interpretability were computed using held-out Permutation Importance, exact XGBoost TreeSHAP (<i>pred_contribs=True</i>), and Partial Dependence Plots.",
-            styles["Body"],
+            f"Using <i>BVBRCClient</i> (<i>src/data_collection/bvbrc_client.py</i>) with exponential backoff retries and page-level checkpoints, "
+            f"we acquired three complementary datasets from <i>https://www.bv-brc.org/api</i>: (1) <b>genome_amr</b> filtered strictly to "
+            f"<i>evidence == 'Laboratory Method'</i> across 10 priority pathogens (3,000 records per species = {raw_amr['total_records']:,} records "
+            f"spanning {raw_amr['unique_genomes']:,} unique genomes and {raw_amr['unique_antibiotics_raw']} raw antibiotic strings); (2) "
+            f"<b>genome</b> metadata for all {acq['genome_metadata_records']:,} isolates (100% match rate); and (3) <b>sp_gene</b> annotations "
+            f"filtered to <i>property == 'Antibiotic Resistance'</i> ({acq['sp_gene_amr_records']:,} sequence-homology hits from CARD, PATRIC, "
+            f"and NDARO via BLAT/K-mer search). Critically, computational AMR predictions in <i>genome_amr</i> were excluded at acquisition so "
+            f"every supervised label reflects laboratory susceptibility testing.",
+            st["Body"],
         )
     )
     story.extend(
-        _figure_block(
+        _fig(
+            fig_dir / "02_antibiotic_distribution.png",
+            "Fig. 1b: Top 20 standardized antibiotics by laboratory susceptibility record count.",
+            st,
+            max_w=COL_W - 2,
+            max_h=155,
+        )
+    )
+    story.append(Paragraph("C. Data Audit, Phenotype Normalization &amp; Conflict Handling", st["H2"]))
+    story.append(
+        Paragraph(
+            "In <i>src/preprocessing/</i>, antibiotic synonyms (e.g., <i>trimethoprim-sulfamethoxazole</i>, <i>rifampicin &rarr; rifampin</i>) "
+            "and binomial species names were standardized, while out-of-range assembly anomalies (e.g., GC &lt; 10% or &gt; 90%) were coerced to "
+            "missing. Phenotype strings were strictly mapped: <i>Resistant &rarr; R</i>, <i>Susceptible &rarr; S</i>, and <i>Intermediate &rarr; I</i>. "
+            "Among 30,000 raw records, 7,875 unmapped/missing rows (7,518 null, 341 <i>Nonsusceptible</i>, 16 <i>Reduced Susceptibility</i>) were "
+            "dropped rather than coerced into R or S. Exact (<i>genome_id</i>, <i>antibiotic_clean</i>, <i>phenotype_code</i>) duplicates "
+            "(1,984 rows) were removed, and 135 ambiguous isolate-antibiotic pairs exhibiting conflicting phenotypes across records (270 rows) "
+            "were excluded, leaving <b>19,871</b> clean validated records (Table II).",
+            st["Body"],
+        )
+    )
+
+    audit_rows = [
+        ["Raw Lab AMR Downloaded", f"{raw_amr['total_records']:,}", f"{raw_amr['unique_genomes']:,}"],
+        ["Unmapped / Null Phenotype Dropped", "-7,875", "—"],
+        ["Exact Duplicates Removed", "-1,984", "—"],
+        ["Conflicting (Genome, Drug) Dropped", "-270 (135 pairs)", "—"],
+        ["Final Clean Integrated Dataset", f"{proc['total_records']:,}", f"{proc['unique_genomes']:,}"],
+        ["Susceptible (S) / Resistant (R) / Int (I)", "12,606 / 6,776 / 489", "63.4% / 34.1% / 2.5%"],
+    ]
+    story.append(KeepTogether([
+        _table(["Pipeline Stage", "Records", "Genomes / Share"], audit_rows, [118, 68, COL_W - 186], st),
+        Paragraph("Table II: Data audit and cleaning funnel from raw BV-BRC API ingestion to modeling dataset.", st["Caption"]),
+    ]))
+    story.extend(
+        _fig(
+            fig_dir / "04_resistance_by_species.png",
+            "Fig. 1c: Resistance prevalence (%) across top 12 bacterial species.",
+            st,
+            max_w=COL_W - 2,
+            max_h=150,
+        )
+    )
+    story.extend(
+        _fig(
+            fig_dir / "05_resistance_by_antibiotic.png",
+            "Fig. 1d: Resistance prevalence (%) across top 15 antibiotics.",
+            st,
+            max_w=COL_W - 2,
+            max_h=150,
+        )
+    )
+
+    # Transition cleanly to TopWideTwoCol for Architecture Diagram!
+    story.append(NextPageTemplate("TopWideTwoCol"))
+    story.append(PageBreak())
+    story.extend(
+        _fig(
+            fig_dir / "00_system_architecture_diagram.png",
+            "Fig. 1: End-to-end modular system architecture linking BV-BRC data ingestion, preprocessing, leakage-guarded pipelines, training, explainability, and Streamlit serving.",
+            st,
+            max_w=FULL_W,
+            max_h=205,
+        )
+    )
+    story.append(NextPageTemplate("TwoCol"))
+    story.append(FrameBreak())
+
+    story.extend(
+        _fig(
             fig_dir / "01_species_distribution.png",
-            "Figure 1: Distribution of cleaned laboratory AMR records across bacterial species in BV-BRC (n = 19,871).",
-            styles,
-            max_h=205,
+            "Fig. 2: Cleaned laboratory AMR record counts across the 12 standardized bacterial species.",
+            st,
+            max_w=COL_W - 2,
+            max_h=160,
         )
     )
     story.extend(
-        _figure_block(
-            fig_dir / "08_testing_standards_and_methods.png",
-            "Figure 2: Dataset composition by normalized testing standard (CLSI, EUCAST, Other, Missing) and laboratory typing method.",
-            styles,
-            max_h=190,
+        _fig(
+            fig_dir / "03_phenotype_distribution.png",
+            "Fig. 3: Susceptibility phenotype distribution showing S (63.44%), R (34.10%), and minority I (2.46%).",
+            st,
+            max_w=COL_W - 2,
+            max_h=145,
+        )
+    )
+    story.extend(
+        _fig(
+            fig_dir / "07_missing_values.png",
+            "Fig. 3b: Missing-value percentage across raw metadata fields prior to pipeline median/constant imputation.",
+            st,
+            max_w=COL_W - 2,
+            max_h=145,
+        )
+    )
+    story.extend(
+        _fig(
+            fig_dir / "09_genomic_features_distribution.png",
+            "Fig. 3c: Distribution of genome assembly length, GC content, and contigs stratified by Resistant (R) vs. Susceptible (S).",
+            st,
+            max_w=COL_W - 2,
+            max_h=135,
         )
     )
 
-    # ---------------- 5. RESULTS AND ANALYSIS ----------------
+    # Next page TopWide for Workflow Diagram!
+    story.append(NextPageTemplate("TopWideTwoCol"))
     story.append(PageBreak())
-    story.append(Paragraph("5. Results and Analysis", styles["H1"]))
-    story.append(Paragraph("5.1 Exploratory Data Audit & Susceptibility Patterns", styles["H2"]))
-    story.append(
-        Paragraph(
-            f"Across the 19,871 validated laboratory records (3,114 unique genomes, 12 species, 80 antibiotics), class prevalence was 63.44% Susceptible "
-            f"(S = 12,606), 34.10% Resistant (R = 6,776), and 2.46% Intermediate (I = 489). Testing standards varied substantially (Missing: 10,210; "
-            f"CLSI: 4,665; EUCAST: 3,540; Other: 1,456), motivating explicit inclusion and error stratification by testing standard. Figure 3 illustrates "
-            f"species-antibiotic resistance prevalence heterogeneity, while Figure 9 displays co-resistance correlations across the top 12 antibiotics.",
-            styles["Body"],
-        )
-    )
     story.extend(
-        _figure_block(
-            fig_dir / "06_species_antibiotic_heatmap.png",
-            "Figure 3: Observed laboratory resistance prevalence (%) across top bacterial species and antibiotics.",
-            styles,
-            max_h=215,
-        )
-    )
-
-    story.append(Paragraph("5.2 Primary Binary Classification Benchmark & Bootstrap Confidence Intervals", styles["H2"]))
-    story.append(
-        Paragraph(
-            f"Table 1 reports held-out group test performance across all 15 evaluated models. Hyperparameter-tuned <b>XGBoost_Tuned</b> achieved the best "
-            f"overall discrimination and balanced performance (Macro F1 = <b>0.9072</b>, Balanced Accuracy = <b>0.9107</b>, ROC-AUC = <b>0.9702</b>, PR-AUC = "
-            f"<b>0.9446</b>, MCC = <b>0.8148</b>), outperforming the majority-class DummyClassifier (Macro F1 = 0.3930, MCC = 0.0000) and LogisticRegression "
-            f"(Macro F1 = 0.8425). Post-hoc sigmoid calibration (<i>XGBoost_Tuned_Calibrated</i>) improved Brier Score from 0.0635 to {cal_m['brier_score']:.4f} "
-            f"with Accuracy = {cal_m['accuracy']:.4f} and ROC-AUC = {cal_m['roc_auc']:.4f}. Non-parametric 300-sample bootstrap 95% confidence intervals (Table 2) "
-            f"confirm narrow uncertainty around the top gradient-boosted ensembles.",
-            styles["Body"],
-        )
-    )
-
-    comp_rows = [
-        [
-            r["model"],
-            f"{r['accuracy']:.4f}",
-            f"{r['balanced_accuracy']:.4f}",
-            f"{r['f1_macro']:.4f}",
-            f"{r['roc_auc']:.4f}",
-            f"{r['pr_auc']:.4f}",
-            f"{r['mcc']:.4f}",
-            f"{r['brier_score']:.4f}",
-        ]
-        for _, r in comp_df.iterrows()
-    ]
-    story.append(
-        _styled_table(
-            ["Model", "Acc", "Bal Acc", "Macro F1", "ROC-AUC", "PR-AUC", "MCC", "Brier"],
-            comp_rows,
-            [138, 46, 50, 54, 54, 54, 50, USABLE_W - 446],
-            styles,
-        )
-    )
-    story.append(Paragraph("Table 1: Held-out group test performance (n = 3,933; zero genome overlap with training set).", styles["Caption"]))
-
-    ci_rows = [
-        [
-            r["model"],
-            f"{r['f1_macro_mean']:.4f} [{r['f1_macro_ci95_low']:.4f}, {r['f1_macro_ci95_high']:.4f}]",
-            f"{r['bal_acc_mean']:.4f} [{r['bal_acc_ci95_low']:.4f}, {r['bal_acc_ci95_high']:.4f}]",
-            f"{r['roc_auc_mean']:.4f} [{r['roc_auc_ci95_low']:.4f}, {r['roc_auc_ci95_high']:.4f}]",
-        ]
-        for _, r in ci_df.iterrows()
-    ]
-    story.append(
-        _styled_table(
-            ["Model", "Macro F1 (95% Bootstrap CI)", "Balanced Acc (95% CI)", "ROC-AUC (95% CI)"],
-            ci_rows,
-            [135, 125, 125, USABLE_W - 385],
-            styles,
-        )
-    )
-    story.append(Paragraph("Table 2: Non-parametric 300-resample bootstrap 95% confidence intervals for top 6 models.", styles["Caption"]))
-
-    story.extend(
-        _figure_block(
-            fig_dir / "14_best_model_confusion_matrix.png",
-            "Figure 4: Held-out confusion matrix for XGBoost_Tuned (n = 3,933).",
-            styles,
-            max_h=205,
-        )
-    )
-    story.extend(
-        _figure_block(
-            fig_dir / "15_roc_pr_curves.png",
-            "Figure 5: Receiver Operating Characteristic (ROC) and Precision-Recall (PR) curves for top 5 models.",
-            styles,
-            max_h=205,
-        )
-    )
-    story.extend(
-        _figure_block(
-            fig_dir / "16_calibration_curve.png",
-            "Figure 6: Reliability diagram comparing uncalibrated XGBoost_Tuned and sigmoid-calibrated probabilities.",
-            styles,
+        _fig(
+            fig_dir / "00_methodology_workflow_diagram.png",
+            "Fig. 4: Leakage-safe data filtering, genome-grouped StratifiedGroupKFold validation, and multi-experiment evaluation workflow.",
+            st,
+            max_w=FULL_W,
             max_h=195,
         )
     )
+    story.append(NextPageTemplate("TwoCol"))
+    story.append(FrameBreak())
 
-    story.append(Paragraph("5.3 Ablation Study, Cross-Species Generalisation, and Antibiotic-Specific Models", styles["H2"]))
+    story.append(Paragraph("D. Feature Engineering &amp; Leakage Prevention", st["H2"]))
     story.append(
         Paragraph(
-            "Feature-group ablation (Table 3) reveals that homology-based <i>sp_gene</i> annotations (<i>3_AMR_Genomic_Only</i>, 67 features) capture "
-            "substantially stronger resistance signal (Macro F1 = 0.8893, ROC-AUC = 0.9645) than taxonomy alone (Macro F1 = 0.8003) or metadata alone "
-            "(Macro F1 = 0.8056), while combining all feature groups maximizes Balanced Accuracy (0.9074) and MCC (0.7998). Conversely, leave-one-species-out "
-            "evaluation (Table 4) exposes a marked performance drop on unseen pathogens (ROC-AUC 0.5461 for <i>Salmonella enterica</i> to 0.8334 for "
-            "<i>Enterococcus faecium</i>), confirming that species-specific genetic determinants do not transfer blindly across distant taxa. Dedicated "
-            "antibiotic-specific models (Table 5) achieved strong performance, reaching ROC-AUC = 0.9942 (Macro F1 = 0.9780) on tetracycline.",
-            styles["Body"],
+            "Features are partitioned into four explicit semantic groups in <i>src/feature_engineering/metadata_features.py</i>: "
+            "(1) <b>Taxonomic</b> (7 categoricals: species, genus, family, order, class, phylum, gram_stain); "
+            "(2) <b>Genome Statistics</b> (16 numeric assembly/quality attributes including genome_length, gc_content, contigs, contig_n50, "
+            "contig_l50, cds, hypothetical_cds_ratio, plfam_cds_ratio, CheckM completeness/contamination, coarse/fine consistency, log10 "
+            "transforms, and cds_per_kb); "
+            "(3) <b>AMR Genomic</b> (6 aggregate counts/identity from <i>sp_gene</i>—total hits, unique genes, CARD, PATRIC, NDARO hits, mean "
+            "identity—plus 50 binary gene presence/absence indicators <i>amr_gene_*</i> learned strictly from training-fold genomes); and "
+            "(4) <b>Assay &amp; Epidemiological Metadata</b> (antibiotic_clean, testing_standard_clean, isolation_country, geographic_group, "
+            "isolation_source, collection_year).",
+            st["Body"],
         )
     )
-
-    abl_rows = [
-        [r["experiment"], str(int(r["num_raw_features"])), f"{r['balanced_accuracy']:.4f}", f"{r['f1_macro']:.4f}", f"{r['roc_auc']:.4f}", f"{r['mcc']:.4f}"]
-        for _, r in ablation_df.iterrows()
-    ]
-    story.append(
-        _styled_table(
-            ["Feature Group Experiment", "Raw Features", "Balanced Acc", "Macro F1", "ROC-AUC", "MCC"],
-            abl_rows,
-            [175, 65, 65, 65, 65, USABLE_W - 435],
-            styles,
-        )
-    )
-    story.append(Paragraph("Table 3: Ablation study evaluating individual and combined predictor groups.", styles["Caption"]))
-
-    cs_rows = [
-        [r["held_out_species"], f"{int(r['test_samples']):,}", f"{r['balanced_accuracy']:.4f}", f"{r['f1_macro']:.4f}", f"{r['roc_auc']:.4f}", f"{r['mcc']:.4f}"]
-        for _, r in cross_df.iterrows()
-    ]
-    story.append(
-        _styled_table(
-            ["Held-Out Unseen Species", "Test Rows", "Balanced Acc", "Macro F1", "ROC-AUC", "MCC"],
-            cs_rows,
-            [175, 65, 65, 65, 65, USABLE_W - 435],
-            styles,
-        )
-    )
-    story.append(Paragraph("Table 4: Leave-one-species-out cross-species generalisation results (species column excluded).", styles["Caption"]))
-
-    ab_rows = [
-        [r["antibiotic"], f"{int(r['test_samples']):,}", f"{r['balanced_accuracy']:.4f}", f"{r['f1_macro']:.4f}", f"{r['roc_auc']:.4f}", f"{r['mcc']:.4f}"]
-        for _, r in ab_df.iterrows()
-    ]
-    story.append(
-        _styled_table(
-            ["Antibiotic-Specific Model", "Test Rows", "Balanced Acc", "Macro F1", "ROC-AUC", "MCC"],
-            ab_rows,
-            [175, 65, 65, 65, 65, USABLE_W - 435],
-            styles,
-        )
-    )
-    story.append(Paragraph("Table 5: Dedicated antibiotic-specific XGBoost models on top 5 balanced antibiotics.", styles["Caption"]))
-
-    story.append(Paragraph("5.4 Multi-Class (S/I/R), Error Analysis, and Explainability", styles["H2"]))
-    mc_m = mc["metrics"]
     story.append(
         Paragraph(
-            f"Including the 489 Intermediate (I) records in a dedicated 3-class experiment (S/I/R) yielded Accuracy = {mc_m['accuracy']:.4f} and "
-            f"OvR Macro ROC-AUC = {mc_m['roc_auc_ovr_macro']:.4f}, but Balanced Accuracy ({mc_m['balanced_accuracy']:.4f}) and Macro F1 ({mc_m['f1_macro']:.4f}) "
-            f"dropped sharply due to extreme minority support (2.46%) for Intermediate isolates. On the primary binary test set (n = {err['total_test_samples']:,}), "
-            f"<i>XGBoost_Tuned</i> made {err['total_errors']} errors ({err['error_rate']:.2%}): <b>{err['false_negatives_resistant_predicted_susceptible']}</b> "
-            f"False Negatives (Resistant misclassified as Susceptible, clinically highest risk) and <b>{err['false_positives_susceptible_predicted_resistant']}</b> "
-            f"False Positives. Error rates were highest in <i>Mycobacterium tuberculosis</i> (22.82%, driven by complex mutational resistance not fully "
-            f"represented in gene-presence counts) and lowest in <i>Staphylococcus aureus</i> (2.53%). Exact TreeSHAP and Permutation Importance (Figures 7–8) "
-            f"confirm that NDARO/total AMR gene hits, specific antibiotic identity, assembly consistency, and targeted resistance genes (e.g., <i>fabI</i>, "
-            f"<i>alr</i>, <i>folP</i>) drive model predictions; these reflect predictive statistical associations, not biological causation.",
-            styles["Body"],
+            "An automated validator (<i>assert_no_leakage_columns</i>) prohibits MIC measurements (<i>measurement_value</i>, "
+            "<i>measurement_sign</i>, <i>measurement_unit</i>), <i>laboratory_typing_method</i>, <i>evidence</i>, and target fields from "
+            "all pipelines. Numeric pipelines apply median imputation + standardization; categorical pipelines apply constant 'Missing' "
+            "imputation + infrequent-category One-Hot Encoding (<i>min_frequency=10</i>, float32 output).",
+            st["Body"],
         )
     )
     story.extend(
-        _figure_block(
-            fig_dir / "18_treeshap_summary.png",
-            "Figure 7: Top 20 features ranked by mean |TreeSHAP value| (exact XGBoost pred_contribs).",
-            styles,
-            max_h=215,
+        _fig(
+            fig_dir / "08_testing_standards_and_methods.png",
+            "Fig. 5: Heterogeneity across testing standards (CLSI, EUCAST, Other, Missing) and laboratory typing methods.",
+            st,
+            max_w=COL_W - 2,
+            max_h=140,
         )
     )
     story.extend(
-        _figure_block(
-            fig_dir / "17_permutation_importance.png",
-            "Figure 8: Held-out Permutation Importance (mean Macro F1 drop across 5 repeats).",
-            styles,
+        _fig(
+            fig_dir / "12_mic_distribution.png",
+            "Fig. 6: Log2(MIC) separation across phenotypes (EDA visualization only; excluded from predictors to prevent target leakage).",
+            st,
+            max_w=COL_W - 2,
+            max_h=140,
+        )
+    )
+
+    story.append(Paragraph("E. Validation Protocol, Models &amp; Mathematical Metrics", st["H2"]))
+    story.append(
+        Paragraph(
+            "Because each isolate averages 6.38 antibiotic tests, standard stratified splitting would leak isolate identity. We enforce "
+            "<b>StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)</b> grouped by <i>genome_id</i>, yielding 15,449 training rows "
+            "(R=5,389, S=10,060; imbalance ratio <i>scale_pos_weight</i> = 1.87) and 3,933 held-out test rows (R=1,387, S=2,546) with zero "
+            "shared genomes. Seven baseline models (Dummy, LogisticRegression, DecisionTree, RandomForest, Calibrated LinearSVC with shuffled "
+            "3-fold CV, KNN, GaussianNB), four advanced ensembles (XGBoost, HistGradientBoosting, ExtraTrees, GradientBoosting), three "
+            "<i>RandomizedSearchCV</i>-tuned models, and fold-internal <i>SMOTE</i> (via <i>imblearn.pipeline.Pipeline</i>) were trained and "
+            "evaluated using balanced and correlation-aware metrics:",
+            st["Body"],
+        )
+    )
+    story.append(Paragraph("Macro F1 = (F1_R + F1_S) / 2 ;  BalAcc = (TPR + TNR) / 2", st["Formula"]))
+    story.append(Paragraph("MCC = (TP*TN - FP*FN) / sqrt((TP+FP)(TP+FN)(TN+FP)(TN+FN))", st["Formula"]))
+    story.append(Paragraph("f(x) = phi_0 + Sum_j phi_j(x)   [Exact TreeSHAP Additivity]", st["Formula"]))
+    story.append(
+        Paragraph(
+            "where TreeSHAP contributions &phi;<sub>j</sub>(<i>x</i>) are computed exactly in log-odds space via XGBoost's native "
+            "<i>pred_contribs=True</i> engine, and non-parametric 95% confidence intervals are estimated across 300 bootstrap test resamples.",
+            st["Body"],
+        )
+    )
+
+    # ==================== V. RESULTS AND ANALYSIS ====================
+    story.append(Paragraph("V. EXPERIMENTAL RESULTS AND ANALYSIS", st["H1"]))
+    story.append(Paragraph("A. Exploratory Resistance Patterns &amp; Correlations", st["H2"]))
+    story.append(
+        Paragraph(
+            "Exploratory analysis reveals pronounced biological variation in resistance rates across species and antibiotic classes (Fig. 7). "
+            "Clinical Gram-negative pathogens such as <i>Acinetobacter baumannii</i> and <i>Klebsiella pneumoniae</i> display &gt;70–90% "
+            "resistance to fluoroquinolones and cephalosporins in this BV-BRC cohort, whereas <i>Staphylococcus aureus</i> shows high penicillin "
+            "resistance (87.6%) alongside low gentamicin (2.0%) and levofloxacin (2.0%) resistance. Numeric genomic features correlate logically "
+            "(genome length with CDS count, r &gt; 0.9; Fig. 8).",
+            st["Body"],
+        )
+    )
+    story.extend(
+        _fig(
+            fig_dir / "06_species_antibiotic_heatmap.png",
+            "Fig. 7: Laboratory resistance prevalence (%) across top bacterial species and antibiotics.",
+            st,
+            max_w=COL_W - 2,
+            max_h=160,
+        )
+    )
+    story.extend(
+        _fig(
+            fig_dir / "10_feature_correlations.png",
+            "Fig. 8: Pearson correlation matrix across numeric genome assembly quality and sp_gene count features.",
+            st,
+            max_w=COL_W - 2,
+            max_h=155,
+        )
+    )
+
+    story.append(Paragraph("B. Model Benchmark, Tuning &amp; Calibration Results", st["H2"]))
+    story.append(
+        Paragraph(
+            f"Table III summarizes all 15 models on the held-out genome-grouped test set (n = 3,933). Gradient-boosted trees dominate "
+            f"linear, instance-based, and bagging baselines. <b>{best['model']}</b> (250 trees, max_depth=8, lr=0.12, subsample=0.85) "
+            f"attained the top Macro F1 = <b>{best['f1_macro']:.4f}</b>, Balanced Accuracy = <b>{best['balanced_accuracy']:.4f}</b>, "
+            f"ROC-AUC = <b>{best['roc_auc']:.4f}</b>, PR-AUC = <b>{best['pr_auc']:.4f}</b>, MCC = <b>{best['mcc']:.4f}</b>, and Brier Score = "
+            f"<b>{best['brier_score']:.4f}</b>. Notice that fold-internal SMOTE (<i>XGBoost_SMOTE_Fold</i>: Macro F1 = 0.8987) performed "
+            f"comparably to class-weighted XGBoost (0.8961) without leaking synthetic samples into validation folds. Fixing unshuffled CV slices "
+            f"via shuffled <i>StratifiedKFold</i> restored <i>LinearSVC_Calibrated</i> from 0.3920 to 0.8510 Macro F1 and enabled strong "
+            f"post-hoc Platt calibration (<i>XGBoost_Tuned_Calibrated</i>: Accuracy = {cal_m['accuracy']:.4f}, ROC-AUC = {cal_m['roc_auc']:.4f}, "
+            f"PR-AUC = {cal_m['pr_auc']:.4f}, Brier = {cal_m['brier_score']:.4f}).",
+            st["Body"],
+        )
+    )
+
+    t3_rows = [
+        [r["model"].replace("HistGradientBoosting", "HistGB"), f"{r['balanced_accuracy']:.4f}", f"{r['f1_macro']:.4f}", f"{r['roc_auc']:.4f}", f"{r['mcc']:.4f}", f"{r['brier_score']:.4f}"]
+        for _, r in comp_df.iterrows()
+    ]
+    story.append(KeepTogether([
+        _table(["Model", "BalAcc", "F1-M", "AUC", "MCC", "Brier"], t3_rows, [92, 32, 32, 32, 33, COL_W - 221], st),
+        Paragraph("Table III: Held-out group test benchmark across 15 models (n = 3,933; sorted by Macro F1).", st["Caption"]),
+    ]))
+
+    t4_rows = [
+        [
+            r["model"].replace("HistGradientBoosting", "HistGB"),
+            f"{r['f1_macro_mean']:.4f} [{r['f1_macro_ci95_low']:.3f},{r['f1_macro_ci95_high']:.3f}]",
+            f"{r['roc_auc_mean']:.4f} [{r['roc_auc_ci95_low']:.3f},{r['roc_auc_ci95_high']:.3f}]",
+        ]
+        for _, r in ci_df.iterrows()
+    ]
+    story.append(_table(["Model", "Macro F1 [95% CI]", "ROC-AUC [95% CI]"], t4_rows, [84, 86, COL_W - 170], st))
+    story.append(Paragraph("Table IV: Non-parametric 300-sample bootstrap 95% confidence intervals.", st["Caption"]))
+
+    story.extend(
+        _fig(
+            fig_dir / "13_model_comparison.png",
+            "Fig. 9: Comparative bar chart across Macro F1, Balanced Accuracy, ROC-AUC, and MCC.",
+            st,
+            max_w=COL_W - 2,
+            max_h=150,
+        )
+    )
+    story.extend(
+        _fig(
+            fig_dir / "14_best_model_confusion_matrix.png",
+            "Fig. 10: Held-out confusion matrix for XGBoost_Tuned showing 142 FN (R->S) and 194 FP (S->R).",
+            st,
+            max_w=COL_W - 2,
+            max_h=150,
+        )
+    )
+
+    # Wide ROC/PR Curves + Calibration/Thresholds below
+    story.append(NextPageTemplate("TopWideTwoCol"))
+    story.append(PageBreak())
+    story.extend(
+        _fig(
+            fig_dir / "15_roc_pr_curves.png",
+            "Fig. 11: Receiver Operating Characteristic (left) and Precision-Recall (right) curves for the top 5 models on held-out isolates.",
+            st,
+            max_w=FULL_W,
             max_h=205,
         )
     )
+    story.append(NextPageTemplate("TwoCol"))
+    story.append(FrameBreak())
+
     story.extend(
-        _figure_block(
-            fig_dir / "21_coresistance_heatmap.png",
-            "Figure 9: Empirical co-resistance Pearson/Phi correlation matrix across top 12 antibiotics on shared genomes.",
-            styles,
-            max_h=225,
+        _fig(
+            fig_dir / "16_calibration_curve.png",
+            "Fig. 12: Probability calibration reliability curve (XGBoost_Tuned Brier=0.0635 vs Calibrated Brier=0.0642).",
+            st,
+            max_w=COL_W - 2,
+            max_h=155,
+        )
+    )
+    story.extend(
+        _fig(
+            fig_dir / "20_threshold_analysis.png",
+            "Fig. 13: Decision threshold sensitivity curve showing Recall(R) vs Precision(R) trade-offs across thresholds 0.10–0.90.",
+            st,
+            max_w=COL_W - 2,
+            max_h=150,
         )
     )
 
-    # ---------------- 6. CONCLUSIONS AND FUTURE SCOPE ----------------
-    story.append(PageBreak())
-    story.append(Paragraph("6. Conclusions and Future Scope", styles["H1"]))
-    story.append(Paragraph("6.1 Conclusions", styles["H2"]))
+    story.append(Paragraph("C. Ablation, Cross-Species Transfer &amp; Antibiotic Models", st["H2"]))
     story.append(
         Paragraph(
-            f"This project demonstrates an end-to-end, reproducible, and leakage-safe machine learning framework for antibiotic susceptibility forecasting "
-            f"using {proc['total_records']:,} real laboratory-confirmed BV-BRC records spanning {proc['unique_genomes']:,} bacterial genomes. By strictly "
-            f"separating laboratory AST outcomes from sequence-based AMR annotations, blocking MIC-derived target leakage, and enforcing genome-grouped "
-            f"validation (<i>StratifiedGroupKFold</i>), tuned gradient-boosted trees (<i>XGBoost_Tuned</i>) reached ROC-AUC = 0.9702 and Macro F1 = 0.9072. "
-            f"All pipelines, 7 executed Jupyter notebooks, 22 visualizations, 13 automated pytest checks, and an interactive 7-page Streamlit application "
-            f"provide a transparent research platform.",
-            styles["Body"],
+            "Feature-group ablation (Table V) demonstrates clear hierarchical biological signal: taxonomy alone yields Macro F1 = 0.8003 "
+            "(ROC-AUC = 0.8933), metadata alone yields 0.8056, genome statistics alone reach 0.8459, and homology-based AMR gene "
+            "annotations alone (<i>3_AMR_Genomic_Only</i>) surge to <b>0.8893</b> (ROC-AUC = <b>0.9645</b>). Integrating all four feature groups "
+            "achieves the highest Balanced Accuracy (<b>0.9074</b>) and MCC (<b>0.7998</b>).",
+            st["Body"],
         )
     )
-    story.append(Paragraph("6.2 Known Limitations", styles["H2"]))
-    for lim in [
-        "<b>Repository Sampling Bias:</b> BV-BRC surveillance isolates skew toward clinically prioritized resistant strains and specific geographies.",
-        "<b>Breakpoint Heterogeneity:</b> Unrecorded or mixed CLSI/EUCAST testing standards introduce irreducible label boundary noise across studies.",
-        "<b>Gene Homology vs. Point Mutations:</b> Summary and presence features from <i>sp_gene</i> under-represent chromosomal point mutations (notably in <i>M. tuberculosis</i>) and transcriptional regulation.",
-        "<b>Non-Clinical Prototype:</b> High retrospective repository validation metrics do not establish clinical safety, prospective generalizability, or regulatory readiness.",
-    ]:
-        story.append(Paragraph(f"&bull; {lim}", styles["Bullet"]))
+    t5_rows = [
+        [r["experiment"], str(int(r["num_raw_features"])), f"{r['balanced_accuracy']:.4f}", f"{r['f1_macro']:.4f}", f"{r['roc_auc']:.4f}"]
+        for _, r in ablation_df.iterrows()
+    ]
+    story.append(KeepTogether([
+        _table(["Ablation Group", "Feats", "BalAcc", "F1-M", "AUC"], t5_rows, [98, 30, 42, 42, COL_W - 212], st),
+        Paragraph("Table V: Feature-group ablation study across 6 predictor configurations.", st["Caption"]),
+    ]))
 
-    story.append(Paragraph("6.3 Future Scope", styles["H2"]))
-    for fut in [
-        "Incorporate whole-genome nucleotide k-mers and core-genome SNP / variant-level features for pathogens dominated by chromosomal mutations.",
-        "Harmonize MIC values directly against versioned CLSI and EUCAST breakpoint tables where quantitative units and years are complete.",
-        "Evaluate domain-adaptation and multi-task architectures across unseen clinical surveillance cohorts and temporal splits.",
-        "Expand Intermediate (I) representation via targeted sampling and ordinal cost-sensitive loss functions.",
-    ]:
-        story.append(Paragraph(f"&bull; {fut}", styles["Bullet"]))
-
-    # ---------------- REFERENCES ----------------
-    story.append(Paragraph("References", styles["H1"]))
-    ref_style = ParagraphStyle(
-        "RefBody",
-        parent=styles["Body"],
-        fontSize=9.0,
-        leading=12.4,
-        spaceAfter=3.5,
+    story.append(
+        Paragraph(
+            "Conversely, leave-one-species-out evaluation (Table VI, species column removed) reveals that models trained on nine species "
+            "experience substantial generalisation degradation on an unseen taxon—ranging from ROC-AUC = 0.8334 (<i>Enterococcus faecium</i>) "
+            "and 0.6849 (<i>Staphylococcus aureus</i>) down to 0.5461 (<i>Salmonella enterica</i>). This empirically validates that resistance "
+            "gene repertoires and breakpoints are strongly species-conditioned. Meanwhile, dedicated antibiotic-specific XGBoost classifiers "
+            "(Table VII) excel when trained on single-drug mechanisms, attaining ROC-AUC = 0.9942 on tetracycline and 0.9685 on levofloxacin.",
+            st["Body"],
+        )
     )
+
+    t6_rows = [
+        [r["held_out_species"], f"{int(r['test_samples']):,}", f"{r['f1_macro']:.4f}", f"{r['roc_auc']:.4f}", f"{r['mcc']:.4f}"]
+        for _, r in cross_df.iterrows()
+    ]
+    story.append(_table(["Held-Out Species", "Rows", "F1-M", "AUC", "MCC"], t6_rows, [92, 36, 42, 42, COL_W - 212], st))
+    story.append(Paragraph("Table VI: Leave-one-species-out cross-species transfer evaluation.", st["Caption"]))
+
+    t7_rows = [
+        [r["antibiotic"], f"{int(r['test_samples']):,}", f"{r['f1_macro']:.4f}", f"{r['roc_auc']:.4f}", f"{r['mcc']:.4f}"]
+        for _, r in ab_df.iterrows()
+    ]
+    story.append(KeepTogether([
+        _table(["Antibiotic", "Rows", "F1-M", "AUC", "MCC"], t7_rows, [112, 30, 38, 38, COL_W - 218], st),
+        Paragraph("Table VII: Per-antibiotic dedicated XGBoost models (top 5 balanced drugs).", st["Caption"]),
+    ]))
+
+    # Wide Ablation + Cross-Species Figure
+    story.append(NextPageTemplate("TopWideTwoCol"))
+    story.append(PageBreak())
+    story.extend(
+        _fig(
+            fig_dir / "23_ablation_and_cross_species.png",
+            "Fig. 14: Feature-group ablation performance (A) contrasted against leave-one-species-out cross-species transfer drop (B).",
+            st,
+            max_w=FULL_W,
+            max_h=205,
+        )
+    )
+    story.append(NextPageTemplate("TwoCol"))
+    story.append(FrameBreak())
+
+    story.append(Paragraph("D. Co-Resistance, 3-Class (S/I/R) &amp; Error Analysis", st["H2"]))
+    mc_m = mc["metrics"]
+    story.append(
+        Paragraph(
+            f"Multi-drug co-resistance correlations computed across shared genomes (Fig. 15) highlight strong positive clustering among "
+            f"fluoroquinolones (ciprofloxacin/levofloxacin) and aminoglycosides/beta-lactams, reflecting mobile multidrug-resistance plasmids. "
+            f"In a separate 3-class (S/I/R) experiment retaining all {mc['intermediate_records']} Intermediate records (Fig. 16), overall "
+            f"accuracy reached {mc_m['accuracy']:.4f} (OvR Macro AUC = {mc_m['roc_auc_ovr_macro']:.4f}), while Macro F1 ({mc_m['f1_macro']:.4f}) "
+            f"and Balanced Accuracy ({mc_m['balanced_accuracy']:.4f}) dropped due to scarce Intermediate support (2.46%).",
+            st["Body"],
+        )
+    )
+    story.extend(
+        _fig(
+            fig_dir / "21_coresistance_heatmap.png",
+            "Fig. 15: Co-resistance correlation matrix across top 12 antibiotics evaluated on shared genomes.",
+            st,
+            max_w=COL_W - 2,
+            max_h=160,
+        )
+    )
+    story.extend(
+        _fig(
+            fig_dir / "19_multiclass_confusion_matrix.png",
+            "Fig. 16: 3-Class (S/I/R) confusion matrix showing minority Intermediate (I) misclassification.",
+            st,
+            max_w=COL_W - 2,
+            max_h=150,
+        )
+    )
+
+    story.append(
+        Paragraph(
+            f"Error auditing on <i>XGBoost_Tuned</i> (n = {err['total_test_samples']:,}) recorded {err['total_errors']} misclassifications "
+            f"({err['error_rate']:.2%}): {err['false_negatives_resistant_predicted_susceptible']} False Negatives (Resistant predicted as "
+            f"Susceptible—clinically the most dangerous error type) and {err['false_positives_susceptible_predicted_resistant']} False Positives, "
+            f"with 234 borderline predictions (P(R) in [0.35, 0.65]). Stratified by pathogen, error rates were highest in "
+            f"<i>Mycobacterium tuberculosis</i> (22.82%; FN = 10.44%), where resistance frequently arises from point mutations (e.g., <i>rpoB</i>, "
+            f"<i>katG</i>) rather than accessory gene acquisition, and lowest in <i>Staphylococcus aureus</i> (2.53%; FN = 1.36%).",
+            st["Body"],
+        )
+    )
+
+    sp_err_rows = [
+        [r["species_clean"], str(r["samples"]), f"{r['error_rate']*100:.2f}%", f"{r['fn_rate']*100:.2f}%", f"{r['fp_rate']*100:.2f}%"]
+        for r in err["by_species"][:8]
+    ]
+    story.append(_table(["Species", "n", "Err%", "FN%", "FP%"], sp_err_rows, [104, 28, 40, 40, COL_W - 212], st))
+    story.append(Paragraph("Table VIII: Held-out error decomposition across top 8 bacterial species.", st["Caption"]))
+
+    # Wide Error & Antibiotic Models Figure
+    story.append(NextPageTemplate("TopWideTwoCol"))
+    story.append(PageBreak())
+    story.extend(
+        _fig(
+            fig_dir / "24_error_and_antibiotic_models.png",
+            "Fig. 17: Species-level FN/FP error decomposition (A) and antibiotic-specific dedicated XGBoost performance (B).",
+            st,
+            max_w=FULL_W,
+            max_h=205,
+        )
+    )
+    story.append(NextPageTemplate("TwoCol"))
+    story.append(FrameBreak())
+
+    story.append(Paragraph("E. Model Explainability (TreeSHAP, Permutation &amp; PDP)", st["H2"]))
+    story.append(
+        Paragraph(
+            "Both exact TreeSHAP (Fig. 18, Table IX) and held-out Permutation Importance (Fig. 19) converge on consistent predictive drivers: "
+            "<i>antibiotic_clean</i> (mean F1-Macro drop = 0.1877 on permutation), <i>amr_ndaro_hits</i> (mean |TreeSHAP| = 0.8361, F1 drop = "
+            "0.0744), <i>amr_gene_total_hits</i> (0.3897), <i>amr_mean_identity</i> (0.1829), species indicators (<i>K. pneumoniae</i>), "
+            "assembly consistency (<i>coarse_consistency</i>, <i>contig_n50</i>, <i>cds_per_kb</i>), and specific resistance genes "
+            "(<i>amr_gene_fabI</i>, <i>amr_gene_alr</i>, <i>amr_gene_folP</i>). Importantly, TreeSHAP also surfaced non-causal repository "
+            "proxies such as <i>isolation_country_Norway</i> (0.1682), underscoring that predictive importance reflects dataset associations "
+            "and regional surveillance sampling rather than biological causation.",
+            st["Body"],
+        )
+    )
+
+    shap_rows = [
+        [r["feature"], f"{r['mean_abs_shap']:.4f}"]
+        for _, r in shap_df.head(10).iterrows()
+    ]
+    story.append(_table(["Transformed Feature (TreeSHAP)", "Mean |SHAP|"], shap_rows, [180, COL_W - 180], st))
+    story.append(Paragraph("Table IX: Top 10 features by global exact TreeSHAP impact (log-odds).", st["Caption"]))
+
+    story.extend(
+        _fig(
+            fig_dir / "18_treeshap_summary.png",
+            "Fig. 18: Top 20 global features ranked by mean |TreeSHAP| across 1,500 held-out predictions.",
+            st,
+            max_w=COL_W - 2,
+            max_h=160,
+        )
+    )
+    story.extend(
+        _fig(
+            fig_dir / "17_permutation_importance.png",
+            "Fig. 19: Raw feature Permutation Importance (F1-Macro decrease &plusmn; std, 5 repeats).",
+            st,
+            max_w=COL_W - 2,
+            max_h=155,
+        )
+    )
+    story.append(Paragraph("F. Interactive Decision-Support Deployment &amp; Validation", st["H2"]))
+    story.append(
+        Paragraph(
+            "To translate research findings into an inspectable decision-support tool, we built a 7-page Streamlit web application "
+            "(<i>app/Home.py</i> + 6 analytical pages: Dataset Explorer, Exploratory Analysis, Model Performance, Resistance Prediction, "
+            "Explainability, and Research Insights). Before executing any inference, <i>AMRPredictor</i> enforces schema and physiological "
+            "bounds checking via <i>validate_prediction_inputs</i> (e.g., GC content in [10%, 90%], CheckM completeness in [0%, 100%], positive "
+            "genome length) and never silently substitutes arbitrary values when genomic attributes are marked unavailable. Every prediction "
+            "displays class probabilities alongside an on-the-fly local TreeSHAP attribution bar plot and explicit non-clinical disclaimers.",
+            st["Body"],
+        )
+    )
+    story.extend(
+        _fig(
+            fig_dir / "11_temporal_and_geographic.png",
+            "Fig. 19b: Temporal genome completion trend and top 10 isolation countries in the BV-BRC sample.",
+            st,
+            max_w=COL_W - 2,
+            max_h=130,
+        )
+    )
+
+    # Wide Partial Dependence Plot + Conclusions & References below!
+    story.append(NextPageTemplate("TopWideTwoCol"))
+    story.append(PageBreak())
+    story.extend(
+        _fig(
+            fig_dir / "22_partial_dependence.png",
+            "Fig. 20: 1D Partial Dependence Plots showing marginal predicted P(Resistant) vs. AMR gene hits, unique genes, GC content, and genome length.",
+            st,
+            max_w=FULL_W,
+            max_h=190,
+        )
+    )
+    story.append(NextPageTemplate("TwoCol"))
+    story.append(FrameBreak())
+
+    # ==================== VI. CONCLUSIONS AND FUTURE SCOPE ====================
+    story.append(Paragraph("VI. CONCLUSIONS AND FUTURE SCOPE", st["H1"]))
+    story.append(Paragraph("A. Scientific Conclusions", st["H2"]))
+    story.append(
+        Paragraph(
+            f"This work establishes a rigorous, reproducible, and leakage-free machine learning pipeline for forecasting bacterial antibiotic "
+            f"susceptibility across {proc['total_records']:,} laboratory-confirmed BV-BRC records spanning {proc['unique_genomes']:,} genomes "
+            f"and {proc['unique_species']} major pathogens. By strictly separating laboratory AST phenotypes from homology-based AMR annotations, "
+            f"eliminating MIC-derived target leakage, and validating via genome-grouped <i>StratifiedGroupKFold</i>, <i>XGBoost_Tuned</i> achieved "
+            f"ROC-AUC = {best['roc_auc']:.4f} and Macro F1 = {best['f1_macro']:.4f} (95% CI: 0.8974–0.9160). All 7 executed notebooks, 24 figures, "
+            f"13 automated pytest + Streamlit AppTest checks, and the deployed Streamlit dashboard provide complete experimental transparency.",
+            st["Body"],
+        )
+    )
+    story.append(Paragraph("B. Limitations &amp; Responsible Use", st["H2"]))
+    for lim in [
+        "<b>Surveillance Sampling Bias:</b> Public BV-BRC submissions over-represent clinical outbreaks and specific geographic cohorts.",
+        "<b>Breakpoint Heterogeneity:</b> Unharmonized CLSI, EUCAST, and missing standards introduce boundary noise near intermediate MICs.",
+        "<b>Gene Homology vs. Point Mutations:</b> Binary <i>sp_gene</i> presence overlooks chromosomal SNPs (critical in <i>M. tuberculosis</i>) and promoter regulation.",
+        "<b>Research Prototype Only:</b> High retrospective metrics do not confer clinical safety; laboratory AST remains mandatory for patient care.",
+    ]:
+        story.append(Paragraph(f"&bull; {lim}", st["Bullet"]))
+
+    story.append(Paragraph("C. Future Scope", st["H2"]))
+    for fut in [
+        "Integrate nucleotide k-mer spectra and variant-calling SNP matrices alongside <i>sp_gene</i> annotations.",
+        "Harmonize quantitative MIC records directly against versioned CLSI and EUCAST breakpoint tables.",
+        "Explore domain-adaptation and multi-task neural/GBDT architectures for cross-species and temporal external validation.",
+        "Apply cost-sensitive and ordinal loss functions to strengthen sensitivity on minority Intermediate (I) phenotypes.",
+    ]:
+        story.append(Paragraph(f"&bull; {fut}", st["Bullet"]))
+
+    # ==================== REFERENCES ====================
+    story.append(Paragraph("REFERENCES", st["H1"]))
     refs = [
         "[1] R. D. Olson et al., \"Introducing the Bacterial and Viral Bioinformatics Resource Center (BV-BRC): a resource combining PATRIC, IRD and ViPR,\" <i>Nucleic Acids Research</i>, vol. 51, no. D1, pp. D678–D689, 2023.",
         "[2] B. P. Alcock et al., \"CARD 2023: expanded curation, support for machine learning, and resistome prediction at the Comprehensive Antibiotic Resistance Database,\" <i>Nucleic Acids Research</i>, vol. 51, no. D1, pp. D690–D699, 2023.",
-        "[3] M. Nguyen et al., \"Using machine learning to predict antimicrobial MICs and associated genomic features for nontyphoidal <i>Salmonella</i>,\" <i>Journal of Clinical Microbiology</i>, vol. 57, no. 2, e01260-18, 2019.",
-        "[4] M. Su, S. W. Satola, and T. D. Read, \"Genome-based prediction of bacterial antibiotic resistance,\" <i>Journal of Clinical Microbiology</i>, vol. 57, no. 3, e01405-18, 2019.",
-        "[5] A. L. Hicks et al., \"Evaluation of parameters affecting performance and reliability of machine learning-based antibiotic susceptibility testing from whole genome sequencing data,\" <i>PLOS Computational Biology</i>, vol. 15, no. 9, e1007349, 2019.",
-        "[6] S. M. Lundberg and S.-I. Lee, \"A unified approach to interpreting model predictions,\" in <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, pp. 4765–4774, 2017.",
-        "[7] T. Chen and C. Guestrin, \"XGBoost: A scalable tree boosting system,\" in <i>Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</i>, pp. 785–794, 2016.",
-        "[8] Clinical and Laboratory Standards Institute (CLSI) &amp; European Committee on Antimicrobial Susceptibility Testing (EUCAST), <i>Performance Standards for Antimicrobial Susceptibility Testing</i>.",
+        "[3] M. Nguyen et al., \"Using machine learning to predict antimicrobial MICs and associated genomic features for nontyphoidal <i>Salmonella</i>,\" <i>J. Clin. Microbiol.</i>, vol. 57, no. 2, e01260-18, 2019.",
+        "[4] M. Su, S. W. Satola, and T. D. Read, \"Genome-based prediction of bacterial antibiotic resistance,\" <i>J. Clin. Microbiol.</i>, vol. 57, no. 3, e01405-18, 2019.",
+        "[5] A. L. Hicks et al., \"Evaluation of parameters affecting performance and reliability of machine learning-based antibiotic susceptibility testing from whole genome sequencing data,\" <i>PLOS Comput. Biol.</i>, vol. 15, no. 9, e1007349, 2019.",
+        "[6] S. M. Lundberg and S.-I. Lee, \"A unified approach to interpreting model predictions,\" in <i>Adv. Neural Inf. Process. Syst. (NeurIPS)</i>, pp. 4765–4774, 2017.",
+        "[7] T. Chen and C. Guestrin, \"XGBoost: A scalable tree boosting system,\" in <i>Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery &amp; Data Mining</i>, pp. 785–794, 2016.",
+        "[8] CLSI &amp; EUCAST, <i>Performance Standards for Antimicrobial Susceptibility Testing and Clinical Breakpoint Tables</i>, 2024.",
     ]
-    for ref in refs:
-        story.append(Paragraph(ref, ref_style))
+    for r in refs:
+        story.append(Paragraph(r, st["Ref"]))
 
-    doc.build(story, onFirstPage=_on_page, onLaterPages=_on_page)
+    doc.build(story)
     return pdf_path
 
 
 if __name__ == "__main__":
-    out = generate_pdf()
-    print(f"PDF report generated at: {out}")
+    out = generate_ieee_pdf()
+    print(f"Two-column research paper PDF generated at: {out}")

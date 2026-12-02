@@ -207,7 +207,7 @@ def generate_eda_figures(df: pd.DataFrame, figures_dir: Path | str) -> List[Path
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))
     if "collection_year" in df.columns and df["collection_year"].notna().sum() > 30:
         yr = df["collection_year"].dropna().astype(int).value_counts().sort_index()
-        yr = yr[(yr >= 2000) & (yr <= 2026)]
+        yr = yr[(yr.index >= 2000) & (yr.index <= 2026)]
         axes[0].plot(yr.index, yr.values, marker="o", color="#1f77b4")
         axes[0].set_title("Genome Completion / Collection Year Trend")
         axes[0].set_xlabel("Year")
