@@ -319,7 +319,7 @@ def generate_ieee_pdf(out_path: Path | None = None) -> Path:
     st = _styles()
 
     # Frame coordinates
-    BANNER_H = 152
+    BANNER_H = 158
     COL1_H = BODY_H - BANNER_H - 6
     TOP_SPAN_H = 225
     BELOW_SPAN_H = BODY_H - TOP_SPAN_H - 8
@@ -383,8 +383,9 @@ def generate_ieee_pdf(out_path: Path | None = None) -> Path:
     )
     story.append(
         Paragraph(
-            f"Data Source: BV-BRC / PATRIC Official API (Acquired {acq['acquired_at_utc']}) | "
-            f"Repository: github.com/devillikevd/ml-project | Generated: {utc_now_iso()}",
+            f"Data Source: BV-BRC / PATRIC Official API (Acquired {acq['acquired_at_utc']}) | Generated: {utc_now_iso()}<br/>"
+            f"GitHub: <link href='https://github.com/devillikevd/ml-project' color='#1D4ED8'><u>https://github.com/devillikevd/ml-project</u></link> | "
+            f"Live App: <link href='https://devillikevd-ml-project-apphome-5nrofn.streamlit.app/' color='#0E7C7B'><u>https://devillikevd-ml-project-apphome-5nrofn.streamlit.app/</u></link>",
             st["Affiliation"],
         )
     )
@@ -1044,9 +1045,11 @@ def generate_ieee_pdf(out_path: Path | None = None) -> Path:
     story.append(Paragraph("F. Interactive Decision-Support Deployment &amp; Validation", st["H2"]))
     story.append(
         Paragraph(
-            "To translate research findings into an inspectable decision-support tool, we built a 7-page Streamlit web application "
-            "(<i>app/Home.py</i> + 6 analytical pages: Dataset Explorer, Exploratory Analysis, Model Performance, Resistance Prediction, "
-            "Explainability, and Research Insights). Before executing any inference, <i>AMRPredictor</i> enforces schema and physiological "
+            "To translate research findings into an inspectable decision-support tool, we built and deployed a 7-page Streamlit web application "
+            "(<link href='https://devillikevd-ml-project-apphome-5nrofn.streamlit.app/' color='#0E7C7B'><u>devillikevd-ml-project-apphome-5nrofn.streamlit.app</u></link>; "
+            "source at <link href='https://github.com/devillikevd/ml-project' color='#1D4ED8'><u>github.com/devillikevd/ml-project</u></link>) "
+            "comprising <i>app/Home.py</i> and 6 analytical pages: Dataset Explorer, Exploratory Analysis, Model Performance, Resistance Prediction, "
+            "Explainability, and Research Insights. Before executing any inference, <i>AMRPredictor</i> enforces schema and physiological "
             "bounds checking via <i>validate_prediction_inputs</i> (e.g., GC content in [10%, 90%], CheckM completeness in [0%, 100%], positive "
             "genome length) and never silently substitutes arbitrary values when genomic attributes are marked unavailable. Every prediction "
             "displays class probabilities alongside an on-the-fly local TreeSHAP attribution bar plot and explicit non-clinical disclaimers.",
@@ -1134,10 +1137,12 @@ def generate_ieee_pdf(out_path: Path | None = None) -> Path:
     story.append(Paragraph("A.1 Repository Structure &amp; Configuration", st["H2"]))
     story.append(
         Paragraph(
-            "The software deliverable is structured as a modular Python 3.13 package rooted at <i>d:\\ml submission</i> and published at "
-            "<i>https://github.com/devillikevd/ml-project</i>. Central parameters—including BV-BRC API endpoints, pagination size (2,500), "
-            "target species list (10 priority pathogens), preprocessing thresholds, leakage-forbidden columns, and random seed (42)—are "
-            "declared in <i>config.yaml</i> with optional environment overrides (<i>.env.example</i>).",
+            "The software deliverable is structured as a modular Python 3.13 package rooted at <i>d:\\ml submission</i>, hosted on GitHub at "
+            "<link href='https://github.com/devillikevd/ml-project' color='#1D4ED8'><u>https://github.com/devillikevd/ml-project</u></link>, "
+            "and deployed live at <link href='https://devillikevd-ml-project-apphome-5nrofn.streamlit.app/' color='#0E7C7B'><u>https://devillikevd-ml-project-apphome-5nrofn.streamlit.app/</u></link>. "
+            "Central parameters—including BV-BRC API endpoints, pagination size (2,500), target species list (10 priority pathogens), "
+            "preprocessing thresholds, leakage-forbidden columns, and random seed (42)—are declared in <i>config.yaml</i> with optional "
+            "environment overrides (<i>.env.example</i>).",
             st["Body"],
         )
     )

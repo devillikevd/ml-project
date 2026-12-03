@@ -45,6 +45,8 @@ def main() -> None:
         "# Forecast Antibiotic Resistance Patterns in Bacterial Strains to Guide Treatment Protocols",
         "",
         f"**Generated UTC:** {utc_now_iso()}",
+        "**GitHub Repository:** https://github.com/devillikevd/ml-project",
+        "**Live Streamlit App:** https://devillikevd-ml-project-apphome-5nrofn.streamlit.app/",
         "",
         "> **Disclaimer:** This is an academic and research-oriented decision-support prototype, **NOT** a clinically validated diagnostic system or a substitute for professional medical judgment.",
         "",

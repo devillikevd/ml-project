@@ -1,6 +1,8 @@
 # Forecast Antibiotic Resistance Patterns in Bacterial Strains to Guide Treatment Protocols
 
-**Generated UTC:** 2026-12-01T04:05:48Z
+**Generated UTC:** 2026-12-03T17:39:36Z
+**GitHub Repository:** https://github.com/devillikevd/ml-project
+**Live Streamlit App:** https://devillikevd-ml-project-apphome-5nrofn.streamlit.app/
 
 > **Disclaimer:** This is an academic and research-oriented decision-support prototype, **NOT** a clinically validated diagnostic system or a substitute for professional medical judgment.
 

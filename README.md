@@ -2,6 +2,10 @@
 
 An end-to-end, research-oriented Data Science and Machine Learning system for predicting bacterial antibiotic susceptibility phenotypes (**Resistant [R]**, **Susceptible [S]**, **Intermediate [I]**) using real laboratory-confirmed records from **BV-BRC / PATRIC**.
 
+- **GitHub Repository:** https://github.com/devillikevd/ml-project
+- **Live Streamlit App:** https://devillikevd-ml-project-apphome-5nrofn.streamlit.app/
+- **Academic Research Paper & Technical Report PDF:** `outputs/reports/Project_Report_AMR_Prediction.pdf`
+
 > **Disclaimer:** This is an academic and research-oriented decision-support prototype, **NOT** a clinically validated diagnostic system or a substitute for professional medical judgment. Predicted phenotypes must never be treated as confirmed laboratory results or used to prescribe antibiotics.
 
 ---
