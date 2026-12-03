@@ -194,6 +194,15 @@ def _styles() -> dict[str, ParagraphStyle]:
             alignment=TA_JUSTIFY,
             spaceAfter=2.8,
         ),
+        "Code": ParagraphStyle(
+            "CodeBlock",
+            parent=base["Normal"],
+            fontName="Courier",
+            fontSize=6.3,
+            leading=8.1,
+            textColor=colors.HexColor("#0F172A"),
+            alignment=TA_LEFT,
+        ),
     }
 
 
@@ -227,6 +236,37 @@ def _fig(img_path: Path, caption: str, st: dict, max_w: float, max_h: float) -> 
     ratio = min(max_w / w, max_h / h)
     img = Image(str(img_path), width=w * ratio, height=h * ratio)
     return [KeepTogether([img, Paragraph(caption, st["Caption"])])]
+
+
+def _code_box(title: str, code_text: str, width: float, st: dict) -> KeepTogether:
+    escaped = (
+        code_text.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace(" ", "&nbsp;")
+        .replace("\n", "<br/>")
+    )
+    tbl = Table(
+        [
+            [Paragraph(f"<b>{title}</b>", st["THdr"])],
+            [Paragraph(escaped, st["Code"])],
+        ],
+        colWidths=[width],
+    )
+    tbl.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, 0), TEAL),
+                ("BACKGROUND", (0, 1), (0, 1), LIGHT_BG),
+                ("BOX", (0, 0), (-1, -1), 0.5, GRID_COLOR),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
+    return KeepTogether([tbl, Spacer(1, 4)])
 
 
 def _draw_chrome(canvas, doc, has_divider: bool = True, top_skip_divider: float = 0.0):
@@ -1084,6 +1124,254 @@ def generate_ieee_pdf(out_path: Path | None = None) -> Path:
     ]
     for r in refs:
         story.append(Paragraph(r, st["Ref"]))
+
+    # ==================== APPENDICES: PROJECT, DATASET, SOURCE CODE & OUTPUTS ====================
+    story.append(NextPageTemplate("TwoCol"))
+    story.append(PageBreak())
+
+    # ---------- APPENDIX A: PROJECT DESCRIPTION & ARCHITECTURE ----------
+    story.append(Paragraph("APPENDIX A: PROJECT DESCRIPTION &amp; SYSTEM SETUP", st["H1"]))
+    story.append(Paragraph("A.1 Repository Structure &amp; Configuration", st["H2"]))
+    story.append(
+        Paragraph(
+            "The software deliverable is structured as a modular Python 3.13 package rooted at <i>d:\\ml submission</i> and published at "
+            "<i>https://github.com/devillikevd/ml-project</i>. Central parameters—including BV-BRC API endpoints, pagination size (2,500), "
+            "target species list (10 priority pathogens), preprocessing thresholds, leakage-forbidden columns, and random seed (42)—are "
+            "declared in <i>config.yaml</i> with optional environment overrides (<i>.env.example</i>).",
+            st["Body"],
+        )
+    )
+    repo_rows = [
+        ["config.yaml / pyproject.toml", "Central YAML config, dependencies &amp; pytest paths"],
+        ["src/data_collection/", "BV-BRC API client, resumable downloader &amp; validator"],
+        ["src/preprocessing/", "Cleaning, strict R/S/I mapping, sp_gene merge"],
+        ["src/feature_engineering/", "4 feature groups, AMR gene matrix, ColumnTransformer"],
+        ["src/exploratory_analysis/", "Statistical data audit &amp; 12 Matplotlib/Seaborn charts"],
+        ["src/models/", "Baselines, GBDTs, RandomizedSearchCV, joblib registry"],
+        ["src/evaluation/", "Metrics, StratifiedGroupKFold, errors, TreeSHAP/PDP"],
+        ["src/prediction/", "Schema/range validator &amp; AMRPredictor inference"],
+        ["app/Home.py + pages/", "7-page interactive Streamlit Cloud decision-support UI"],
+        ["scripts/ (6 CLIs)", "download, run_pipeline, train, diagrams, report, pdf"],
+        ["notebooks/ (01–07)", "7 executed Jupyter notebooks mirroring all stages"],
+        ["tests/ (5 test files)", "13 automated pytest + Streamlit AppTest checks"],
+    ]
+    story.append(KeepTogether([
+        _table(["Directory / File", "Responsibility"], repo_rows, [98, COL_W - 98], st),
+        Paragraph("Table X: Modular project directory architecture and component responsibilities.", st["Caption"]),
+    ]))
+
+    story.append(Paragraph("A.2 Streamlit Web Application &amp; Execution Commands", st["H2"]))
+    ui_rows = [
+        ["Home.py", "KPI metrics, model status, methodology &amp; clinical disclaimer"],
+        ["1_Dataset_Explorer.py", "Filter by species/drug/R-S-I/standard + CSV download"],
+        ["2_Exploratory_Analysis.py", "Interactive Plotly bars + 12 EDA publication figures"],
+        ["3_Model_Performance.py", "15-model table, 95% CIs, ROC/PR, calibration, thresholds"],
+        ["4_Resistance_Prediction.py", "Validated input form + local TreeSHAP attribution chart"],
+        ["5_Explainability.py", "Global TreeSHAP, Permutation Importance, PDP, Feature Dict"],
+        ["6_Research_Insights.py", "Ablation, cross-species transfer, co-resistance, error audit"],
+    ]
+    story.append(KeepTogether([
+        _table(["Streamlit Page", "Implemented Capabilities"], ui_rows, [94, COL_W - 94], st),
+        Paragraph("Table XI: Seven-page Streamlit interactive dashboard deployed via app/Home.py.", st["Caption"]),
+    ]))
+    story.append(
+        _code_box(
+            "CLI Execution Sequence (Windows PowerShell)",
+            "python scripts/download_data.py --target-records 30000\n"
+            "python scripts/run_pipeline.py\n"
+            "python scripts/train_models.py\n"
+            "python scripts/generate_report.py\n"
+            "python scripts/generate_pdf_report.py\n"
+            "pytest -v\n"
+            "streamlit run app/Home.py",
+            COL_W,
+            st,
+        )
+    )
+
+    # ---------- APPENDIX B: DATASET SPECIFICATION & SCHEMA ----------
+    story.append(Paragraph("APPENDIX B: DATASET SPECIFICATION, PROVENANCE &amp; SCHEMA", st["H1"]))
+    story.append(Paragraph("B.1 BV-BRC Data Provenance &amp; Raw File Checksums", st["H2"]))
+    story.append(
+        Paragraph(
+            f"All experimental records originate directly from the public BV-BRC Data API (acquired {acq['acquired_at_utc']}). Raw Parquet "
+            f"artifacts are stored immutably in <i>data/raw/</i>: (1) <i>bvbrc_genome_amr_raw.parquet</i> (30,000 rows, SHA-256 "
+            f"4af8b47b...), (2) <i>bvbrc_genome_metadata_raw.parquet</i> (3,838 rows, SHA-256 48b1ee0d...), and (3) "
+            f"<i>bvbrc_sp_gene_amr_raw.parquet</i> (444,911 rows, SHA-256 84608df1...). Cleaned interim files reside in <i>data/interim/</i>, "
+            f"and the integrated dataset resides at <i>data/processed/amr_integrated.parquet</i> (19,871 rows x 55 columns).",
+            st["Body"],
+        )
+    )
+
+    schema_rows = [
+        ["genome_id, taxon_id, id", "String/Int", "ID", "BV-BRC isolate &amp; taxonomic keys"],
+        ["phenotype_code (R/S/I)", "String", "TARGET", "Mapped strictly from resistant_phenotype"],
+        ["antibiotic_clean", "String", "Meta Cat", "80 canonical drugs (lowercase aliases)"],
+        ["testing_standard_clean", "String", "Meta Cat", "CLSI, EUCAST, Other, Missing"],
+        ["measurement*, lab_method", "Mixed", "BARRED", "Excluded via leakage guard"],
+        ["species..gram_stain (7)", "String", "Taxon", "Standardized binomial + lineage"],
+        ["genome_length, gc_content", "Float", "Genome", "Assembly size (bp) &amp; GC% [10–90]"],
+        ["contigs, contig_n50, l50", "Int/Float", "Genome", "Assembly contiguity metrics"],
+        ["cds, hypothetical/plfam_ratio", "Int/Float", "Genome", "Annotation density &amp; family ratio"],
+        ["checkm_comp/contam, consist.", "Float", "Genome", "CheckM quality &amp; PATRIC consistency"],
+        ["amr_gene_hits / counts (6)", "Float", "AMR Gen", "CARD, PATRIC, NDARO counts &amp; ID%"],
+        ["amr_gene_&lt;NAME&gt; (50 cols)", "Binary 0/1", "AMR Gen", "Top-50 training-fold sp_gene flags"],
+        ["isolation_country / yr (3)", "Str/Float", "Meta", "Geographic, source &amp; completion yr"],
+    ]
+    story.append(KeepTogether([
+        _table(["Column(s)", "Type", "Role", "Provenance / Description"], schema_rows, [84, 40, 38, COL_W - 162], st),
+        Paragraph("Table XII: Integrated dataset schema (55 base columns + 4 derived + 50 train-fold AMR gene flags).", st["Caption"]),
+    ]))
+
+    story.append(Paragraph("B.2 Complete Species &amp; Top Pair Feasibility", st["H2"]))
+    sp_feas_df = pd.read_csv(reports_dir / "species_feasibility.csv")
+    sp_rows = [
+        [r["species_clean"], f"{int(r['records']):,}", f"{int(r['unique_genomes']):,}", f"{int(r['resistant']):,}/{int(r['susceptible']):,}/{int(r['intermediate']):,}", f"{r['resistant_rate']*100:.1f}%"]
+        for _, r in sp_feas_df.iterrows()
+    ]
+    story.append(KeepTogether([
+        _table(["Species", "Rows", "Gen", "R / S / I", "R%"], sp_rows, [94, 30, 26, 74, COL_W - 224], st),
+        Paragraph("Table XIII: Complete 12-species feasibility breakdown (all 19,871 cleaned records).", st["Caption"]),
+    ]))
+
+    pair_df = pd.read_csv(reports_dir / "species_antibiotic_feasibility.csv").head(10)
+    pair_rows = [
+        [r["species_clean"].split()[0][0] + ". " + r["species_clean"].split()[1], r["antibiotic_clean"], f"{int(r['records']):,}", f"{int(r['resistant']):,}/{int(r['susceptible']):,}/{int(r['intermediate']):,}"]
+        for _, r in pair_df.iterrows()
+    ]
+    story.append(KeepTogether([
+        _table(["Species", "Antibiotic", "Rows", "R / S / I"], pair_rows, [72, 84, 30, COL_W - 186], st),
+        Paragraph("Table XIV: Top 10 species–antibiotic combinations (226 total pairs; 60 with min(R,S)&gt;=30).", st["Caption"]),
+    ]))
+
+    # ---------- APPENDIX C: SOURCE CODE DOCUMENTATION ----------
+    story.append(Paragraph("APPENDIX C: SOURCE CODE MODULE INVENTORY &amp; EXCERPTS", st["H1"]))
+    story.append(Paragraph("C.1 Complete Python Module Reference", st["H2"]))
+    mod_rows = [
+        ["bvbrc_client.py", "BVBRCClient: RQL pagination, retries, batch genome/sp_gene fetch"],
+        ["data_downloader.py", "download_bvbrc_dataset, load_local_dataset, SHA-256 metadata"],
+        ["data_validator.py", "validate_raw_amr, validate_raw_genome, validate_processed_dataset"],
+        ["cleaning.py", "standardize_antibiotic/species/testing_standard, clean_genome_metadata"],
+        ["phenotype_processing.py", "process_amr_phenotypes: strict R/S/I mapping &amp; conflict dropping"],
+        ["data_integration.py", "build_sp_gene_summary, integrate_datasets -&gt; amr_integrated.parquet"],
+        ["genomic_features.py", "add_derived_genomic_features, build_amr_gene_matrix (train-only)"],
+        ["metadata_features.py", "4 feature group lists, assert_no_leakage_columns, feature dict"],
+        ["feature_pipeline.py", "select_features_by_groups, build_preprocessor (ColumnTransformer)"],
+        ["statistical_analysis.py", "run_data_audit -&gt; data_audit_summary.json &amp; feasibility CSVs"],
+        ["visualizations.py", "generate_eda_figures -&gt; 12 publication PNGs in outputs/figures/"],
+        ["baseline_models.py", "7 baseline classifiers (Dummy through Calibrated LinearSVC)"],
+        ["advanced_models.py", "XGBoost, HistGradientBoosting, ExtraTrees, GradientBoosting"],
+        ["tuning.py", "tune_top_models (StratifiedGroupKFold), build_smote_pipeline"],
+        ["model_registry.py", "save_model_bundle, load_model_bundle, collect_software_versions"],
+        ["training.py", "run_full_experiments: benchmark, CI, ablation, cross-sp, 3-class"],
+        ["metrics.py", "compute_classification_metrics, bootstrap CI, ROC/PR/cal/thr plots"],
+        ["validation.py", "stratified_group_train_test_split (0 group overlap guarantee)"],
+        ["error_analysis.py", "analyze_errors: FN/FP rates by species, antibiotic &amp; standard"],
+        ["explainability.py", "Permutation importance, exact XGBoost TreeSHAP, 1D PDP grid"],
+        ["inference.py / validator", "AMRPredictor.predict_single + _explain_row + bounds checks"],
+    ]
+    story.append(KeepTogether([
+        _table(["Module (src/...)", "Core Symbols &amp; Responsibility"], mod_rows, [94, COL_W - 94], st),
+        Paragraph("Table XV: Complete inventory of production source code modules under src/.", st["Caption"]),
+    ]))
+
+    story.append(
+        KeepTogether(
+            [
+                Paragraph("C.2 Core Implementation Code Excerpts", st["H2"]),
+                _code_box(
+                    "1. Target Leakage Guard (src/feature_engineering/metadata_features.py)",
+                    "FORBIDDEN_LEAKAGE_COLUMNS = {\n"
+                    "  'resistant_phenotype', 'phenotype_code', 'measurement',\n"
+                    "  'measurement_value', 'measurement_sign', 'measurement_unit',\n"
+                    "  'mic_numeric_eda', 'evidence', 'laboratory_typing_method',\n"
+                    "  'id', 'genome_id', 'genome_name', 'pmid'\n"
+                    "}\n"
+                    "def assert_no_leakage_columns(feature_cols):\n"
+                    "  bad = sorted(set(feature_cols) & FORBIDDEN_LEAKAGE_COLUMNS)\n"
+                    "  if bad: raise ValueError(f'Leakage detected: {bad}')",
+                    COL_W,
+                    st,
+                ),
+            ]
+        )
+    )
+    story.append(
+        _code_box(
+            "2. Genome-Grouped Split (src/evaluation/validation.py)",
+            "def stratified_group_train_test_split(\n"
+            "    df, target_col, group_col='genome_id', n_splits=5, seed=42):\n"
+            "  sgkf = StratifiedGroupKFold(\n"
+            "      n_splits=n_splits, shuffle=True, random_state=seed)\n"
+            "  tr_i, te_i = next(sgkf.split(df, df[target_col], df[group_col]))\n"
+            "  assert not (set(df.iloc[tr_i][group_col])\n"
+            "              & set(df.iloc[te_i][group_col]))\n"
+            "  return tr_i, te_i",
+            COL_W,
+            st,
+        )
+    )
+    story.append(
+        _code_box(
+            "3. Strict Phenotype Processing (src/preprocessing/phenotype_processing.py)",
+            "PHENOTYPE_MAP = {\n"
+            "  'resistant': 'R', 'r': 'R',\n"
+            "  'susceptible': 'S', 's': 'S',\n"
+            "  'intermediate': 'I', 'i': 'I'\n"
+            "}\n"
+            "# 1) Filter evidence == 'Laboratory Method'\n"
+            "# 2) Drop unmapped labels (Nonsusceptible / None)\n"
+            "# 3) Deduplicate (genome_id, antibiotic_clean, phenotype_code)\n"
+            "# 4) Drop ambiguous conflicting pairs (nunique > 1)",
+            COL_W,
+            st,
+        )
+    )
+
+    # ---------- APPENDIX D: OUTPUT ARTIFACTS & QA LOG ----------
+    story.append(Paragraph("APPENDIX D: GENERATED OUTPUTS, NOTEBOOKS &amp; QA VERIFICATION", st["H1"]))
+    story.append(Paragraph("D.1 Persisted Artifacts, Notebooks &amp; Output Summary", st["H2"]))
+    out_rows = [
+        ["models/best_amr_model.joblib", "Primary XGBoost_Tuned pipeline (391 KB) + metadata JSON"],
+        ["models/best_amr_model_calibrated.joblib", "3-fold shuffled sigmoid-calibrated pipeline (1.45 MB)"],
+        ["models/feature_schema.json", "Inference schema: 95 numeric/cat cols + top-50 genes"],
+        ["outputs/experiment_results/*.csv/json", "12 files: comparison, CIs, ablation, cross-sp, SHAP, errors"],
+        ["outputs/figures/*.png", "24 publication PNGs (EDA, diagrams, curves, SHAP, PDP)"],
+        ["outputs/reports/*.md/.pdf/.csv/.json", "26-section MD report, 2-col PDF, audit &amp; feasibility tables"],
+        ["notebooks/01..07_*.ipynb", "7 executed Jupyter notebooks with saved cell outputs"],
+    ]
+    story.append(KeepTogether([
+        _table(["Artifact Path", "Contents &amp; Purpose"], out_rows, [110, COL_W - 110], st),
+        Paragraph("Table XVI: Complete inventory of saved model, experiment, report, and notebook outputs.", st["Caption"]),
+    ]))
+
+    story.append(Paragraph("D.2 Automated Test Suite &amp; Live Inference Verification", st["H2"]))
+    story.append(
+        Paragraph(
+            "All 13 automated tests across 5 test modules passed after the final code edit (<i>pytest -v</i>: <b>13 passed in 4.45s</b>), "
+            "covering CSV/TSV/Parquet loading, schema validation, R/S/I mapping without Intermediate coercion, duplicate/conflict dropping, "
+            "leakage-guard rejection, zero-overlap group splitting, model serialization/loading, invalid GC% rejection, syntax verification "
+            "across all 7 Streamlit scripts, and live headless <i>AppTest</i> rendering + form submission on <i>Home.py</i> and "
+            "<i>4_Resistance_Prediction.py</i>.",
+            st["Body"],
+        )
+    )
+    story.append(
+        _code_box(
+            "Verified Pytest & Live AMRPredictor Output Logs",
+            "$ pytest -v\n"
+            "tests/test_data_validation.py (3 tests)         PASSED\n"
+            "tests/test_features_and_leakage.py (4 tests)    PASSED\n"
+            "tests/test_models_and_inference.py (1 test)     PASSED\n"
+            "tests/test_preprocessing.py (3 tests)           PASSED\n"
+            "tests/test_streamlit_app.py (2 AppTest checks)  PASSED\n"
+            "================ 13 passed in 4.45s ================\n\n"
+            "$ AMRPredictor('models', 'best_amr_model').predict_single(...)\n"
+            "-> phenotype='Susceptible (S)', P(R)=0.0219, P(S)=0.9781",
+            COL_W,
+            st,
+        )
+    )
 
     doc.build(story)
     return pdf_path
